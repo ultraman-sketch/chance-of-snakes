@@ -1,0 +1,3649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHANCE OF SNAKES: Dye vs. Snakuran — Petualangan Matematika SMA</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE STYLES (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================== */
+    :root {
+      --bg-main: #f4f7f5;
+      --bg-card: #ffffff;
+      --bg-subtle: #edf2ef;
+      --text-main: #18221d;
+      --text-muted: #52635a;
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --primary-light: #dcfce7;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-light: #fef3c7;
+      --villain: #6d28d9;
+      --villain-light: #ede9fe;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --border: #d5dfd9;
+      --shadow-sm: 0 2px 6px rgba(24, 34, 29, 0.06);
+      --shadow-md: 0 8px 24px rgba(24, 34, 29, 0.10);
+      --shadow-lg: 0 16px 40px rgba(24, 34, 29, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. TOP NAVIGATION BAR & AUDIO CONTROLS
+       ========================================================================== */
+    .topbar {
+      background: #ffffff;
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      text-align: left;
+      padding: 2px 4px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      display: block;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .nav-tab {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .nav-tab:hover {
+      background: #dfe8e2;
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.25);
+    }
+
+    .nav-tab.reflection-unlocked {
+      background: var(--accent-light);
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+    }
+
+    .nav-tab.reflection-unlocked.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-audio {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-audio.muted {
+      background: #64748b;
+    }
+
+    .volume-slider {
+      width: 72px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT & COMMON COMPONENTS
+       ========================================================================== */
+    .main-container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-green { background: var(--primary-light); color: var(--primary-hover); }
+    .badge-amber { background: var(--accent-light); color: #92400e; }
+    .badge-purple { background: var(--villain-light); color: var(--villain); }
+    .badge-red { background: var(--danger-light); color: var(--danger); }
+    .badge-gray { background: #e2e8f0; color: #475569; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      box-shadow: 0 4px 0 #14532d;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      box-shadow: 0 4px 0 #92400e;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-villain {
+      background: var(--villain);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      box-shadow: 0 4px 0 #4c1d95;
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8e4;
+    }
+
+    /* ==========================================================================
+       4. HOME / HERO & GAME MODE CARDS
+       ========================================================================== */
+    .hero-banner {
+      background: linear-gradient(135deg, #14532d 0%, #166534 55%, #1e1b4b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .hero-banner {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 10px 0;
+    }
+
+    .hero-desc {
+      color: #dcfce7;
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+
+    .hero-cast {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .cast-card {
+      text-align: center;
+      flex: 1;
+    }
+
+    .cast-svg {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 8px;
+      animation: floatBob 3s ease-in-out infinite;
+    }
+
+    .cast-card:last-child .cast-svg {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .modes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+    }
+
+    .mode-card.locked {
+      background: #f8fafc;
+      border-style: dashed;
+    }
+
+    /* ==========================================================================
+       5. STORY LEVEL SELECTOR & PRE-LEVEL LESSON DIALOGUE
+       ========================================================================== */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .levels-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dialogue-stage {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .dialogue-box {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .dialogue-box.villain-speaking {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+    }
+
+    @media (max-width: 600px) {
+      .dialogue-box {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+    }
+
+    .dialogue-avatar {
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+
+    .formula-board {
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-top: 12px;
+      border-left: 5px solid #f59e0b;
+    }
+
+    .formula-board h4 {
+      color: #fbbf24;
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    .formula-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin: 4px 0;
+    }
+
+    /* ==========================================================================
+       6. ACTIVE GAMEPLAY ARENA & 10x10 (1-100) BOARD
+       ========================================================================== */
+    .game-arena {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .game-arena {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board-container {
+      background: #1e293b;
+      padding: 10px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .board-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .board-cell {
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      padding: 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      user-select: none;
+    }
+
+    .board-cell.even-cell { background-color: #f8fafc; }
+    .board-cell.odd-cell { background-color: #ecfdf5; }
+    .board-cell.start-cell { background-color: #fef3c7; }
+    .board-cell.finish-cell { background-color: #bbf7d0; }
+    .board-cell.ladder-base { background-color: #d1fae5; }
+    .board-cell.snake-head { background-color: #ede9fe; }
+
+    .cell-num {
+      font-size: clamp(0.62rem, 1.15vw, 0.82rem);
+      font-weight: 800;
+      color: #334155;
+      line-height: 1;
+    }
+
+    .cell-tag {
+      font-size: clamp(0.5rem, 0.85vw, 0.66rem);
+      font-weight: 800;
+      padding: 1px 3px;
+      border-radius: 4px;
+      align-self: flex-end;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .tag-ladder {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    .tag-snake {
+      background: #6d28d9;
+      color: #ffffff;
+    }
+
+    .tag-goal {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .board-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .tokens-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .player-token {
+      position: absolute;
+      width: 7.4%;
+      height: 7.4%;
+      transform: translate(-50%, -50%);
+      transition: left 0.22s ease, top 0.22s ease;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Dice Arena */
+    .dice-duo-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .dice-box-card {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .dice-box-card.active-turn {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+
+    .dice-box-card.villain-turn {
+      border-color: var(--villain);
+      background: #f5f3ff;
+    }
+
+    .dice-visual {
+      width: 64px;
+      height: 64px;
+      margin: 8px auto;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 3px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #1e293b;
+    }
+
+    .dice-visual.villain-die {
+      background: #2e1065;
+      border-color: #a855f7;
+      box-shadow: 0 4px 0 #4c1d95;
+    }
+
+    .dice-shaking {
+      animation: diceShake 0.45s ease-in-out;
+    }
+
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.12); }
+      50% { transform: rotate(18deg) scale(1.12); }
+      75% { transform: rotate(-12deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .narrator-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .narrator-strip.villain-note {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+    }
+
+    .narrator-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .scoreboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1.5px solid transparent;
+      font-size: 0.88rem;
+    }
+
+    .score-row.is-turn {
+      border-color: var(--primary);
+      background: #f0fdf4;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       7. MODAL OVERLAYS (MATH QUESTION, VICTORY, CONCEPT DOCS)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      border: 2px solid var(--border);
+      animation: popModal 0.2s ease-out;
+    }
+
+    @keyframes popModal {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+
+    .option-btn.opt-correct {
+      background: #dcfce7;
+      border-color: #15803d;
+      color: #14532d;
+    }
+
+    .option-btn.opt-wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .explanation-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+
+    .explanation-box.wrong-exp {
+      border-left-color: var(--danger);
+      background: #fff5f5;
+    }
+
+    /* ==========================================================================
+       8. EDUCATIONAL SECTIONS (TUJUAN, MATERI, LATIHAN, REFLEKSI)
+       ========================================================================== */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .materi-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+      background: #ffffff;
+    }
+
+    .footer {
+      background: #ffffff;
+      border-top: 1.5px solid var(--border);
+      padding: 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-link {
+      background: transparent;
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+      font-size: 0.84rem;
+    }
+  
+
+    /* ==========================================================================
+       10. MOBILE RESPONSIVENESS — PORTRAIT + LANDSCAPE
+       ========================================================================== */
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      scroll-padding-top: 12px;
+    }
+
+    body {
+      min-height: 100dvh;
+    }
+
+    button, .option-btn, .nav-tab, select, input, textarea {
+      touch-action: manipulation;
+    }
+
+    button, select, input, textarea {
+      max-width: 100%;
+    }
+
+    @media (max-width: 700px) {
+      .topbar {
+        position: sticky;
+      }
+
+      .topbar-inner {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .brand-icon {
+        width: 34px;
+        height: 34px;
+      }
+
+      .brand-title {
+        font-size: 1rem;
+      }
+
+      .brand-sub {
+        font-size: 0.68rem;
+      }
+
+      .nav-tabs {
+        order: 3;
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px 0 5px;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .nav-tab {
+        flex: 0 0 auto;
+        min-height: 40px;
+        padding: 9px 12px;
+        font-size: 0.8rem;
+      }
+
+      .audio-bar {
+        gap: 6px;
+        padding: 5px 8px;
+      }
+
+      .btn-audio {
+        min-height: 34px;
+        padding: 6px 9px;
+        font-size: 0.72rem;
+      }
+
+      .volume-slider {
+        width: 58px;
+      }
+
+      .main-container {
+        padding: 12px 10px 26px;
+      }
+
+      .card {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .hero-banner {
+        padding: 18px 14px;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .hero-title {
+        font-size: clamp(1.55rem, 7vw, 2rem);
+      }
+
+      .hero-desc {
+        font-size: 0.9rem;
+      }
+
+      .hero-cast {
+        gap: 8px;
+        padding: 12px 8px;
+      }
+
+      .cast-svg {
+        width: 70px;
+        height: 70px;
+      }
+
+      .modes-grid,
+      .levels-grid,
+      .edu-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .game-arena {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .board-container {
+        padding: 6px;
+        width: 100%;
+      }
+
+      .board-stage {
+        width: min(100%, 560px);
+        margin-inline: auto;
+      }
+
+      .board-cell {
+        padding: 2px;
+      }
+
+      .cell-num {
+        font-size: clamp(0.52rem, 2.1vw, 0.78rem);
+      }
+
+      .cell-tag {
+        font-size: clamp(0.38rem, 1.45vw, 0.58rem);
+        padding: 1px 2px;
+      }
+
+      .player-token {
+        width: 8%;
+        height: 8%;
+      }
+
+      .dice-visual {
+        width: clamp(48px, 13vw, 64px);
+        height: clamp(48px, 13vw, 64px);
+      }
+
+      .dice-box-card {
+        padding: 9px 6px;
+      }
+
+      .narrator-strip {
+        align-items: flex-start;
+        padding: 10px;
+      }
+
+      .narrator-icon {
+        width: 40px;
+        height: 40px;
+      }
+
+      .modal-backdrop {
+        padding: 10px;
+        align-items: center;
+      }
+
+      .modal-card {
+        max-height: min(92dvh, 760px);
+        padding: 17px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      .option-btn {
+        min-height: 46px;
+        padding: 11px 12px;
+        font-size: 0.9rem;
+      }
+
+      .materi-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .materi-tabs .nav-tab {
+        white-space: nowrap;
+      }
+
+      #practice-topic-filter,
+      #practice-diff-filter {
+        min-width: 0;
+      }
+
+      #view-latihan > .card,
+      #view-refleksi > .card {
+        padding: 14px;
+      }
+
+      #view-latihan [style*="grid-template-columns:1fr 1fr"],
+      #view-refleksi [style*="grid-template-columns:1fr 1fr"] {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+
+      .footer {
+        padding: 14px 10px;
+      }
+    }
+
+    /* Portrait phones: prioritize a readable, full-width board and stacked controls. */
+    @media (max-width: 700px) and (orientation: portrait) {
+      .game-arena {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .board-stage {
+        width: min(100%, calc(100vw - 34px));
+      }
+
+      #view-gameplay > div:first-child {
+        align-items: flex-start !important;
+      }
+
+      #view-gameplay > div:first-child > div:last-child {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      #view-gameplay > div:first-child > div:last-child button {
+        flex: 1 1 auto;
+      }
+
+      .dice-duo-panel {
+        gap: 8px;
+      }
+
+      .dialogue-box {
+        gap: 10px;
+        padding: 14px;
+      }
+    }
+
+    /* Landscape phones: keep the board and turn controls side-by-side.
+       The board is height-limited so it remains fully visible without sideways scrolling. */
+    @media (max-width: 950px) and (orientation: landscape) {
+      .topbar-inner {
+        padding: 5px 10px;
+        gap: 6px;
+      }
+
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+      }
+
+      .nav-tabs {
+        order: initial;
+        width: auto;
+        flex: 1 1 100%;
+      }
+
+      .nav-tab {
+        min-height: 34px;
+        padding: 6px 9px;
+        font-size: 0.72rem;
+      }
+
+      .audio-bar {
+        padding: 3px 7px;
+      }
+
+      .main-container {
+        padding: 8px 10px 18px;
+      }
+
+      #view-gameplay > div:first-child {
+        margin-bottom: 8px !important;
+      }
+
+      .game-arena {
+        grid-template-columns: minmax(0, 1.05fr) minmax(230px, 0.95fr);
+        gap: 10px;
+        align-items: start;
+      }
+
+      .board-container {
+        padding: 5px;
+      }
+
+      .board-stage {
+        width: min(100%, calc(100dvh - 132px));
+        margin-inline: auto;
+      }
+
+      .game-arena > div:last-child {
+        gap: 8px !important;
+        min-width: 0;
+      }
+
+      .game-arena > div:last-child .card {
+        padding: 10px;
+      }
+
+      .dice-duo-panel {
+        gap: 6px;
+        margin: 8px 0;
+      }
+
+      .dice-visual {
+        width: 42px;
+        height: 42px;
+        margin: 5px auto;
+      }
+
+      .narrator-strip {
+        padding: 8px;
+        gap: 7px;
+      }
+
+      .narrator-icon {
+        width: 34px;
+        height: 34px;
+      }
+
+      .scoreboard-list {
+        gap: 4px;
+        margin-top: 6px;
+      }
+
+      .score-row {
+        padding: 5px 8px;
+        font-size: 0.78rem;
+      }
+
+      #btn-roll-dice {
+        padding: 10px !important;
+      }
+    }
+
+    /* Very short landscape screens (common on phones held sideways). */
+    @media (max-height: 430px) and (orientation: landscape) {
+      .topbar-inner {
+        flex-wrap: nowrap;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .nav-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+      }
+
+      .audio-bar .volume-slider {
+        display: none;
+      }
+
+      .board-stage {
+        width: min(100%, calc(100dvh - 92px));
+      }
+
+      .modal-card {
+        max-height: 94dvh;
+        padding: 12px;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      button {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .btn-primary,
+      .btn-accent,
+      .btn-villain,
+      .btn-secondary {
+        min-height: 42px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP NAVIGATION HEADER
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="btn-brand-home">
+        <div class="brand-icon" id="brand-dye-logo"></div>
+        <div>
+          <span class="brand-title">CHANCE OF SNAKES</span>
+          <span class="brand-sub">Petualangan Matematika: Dye vs. Snakuran</span>
+        </div>
+      </button>
+
+      <nav class="nav-tabs" id="main-nav">
+        <button type="button" class="nav-tab active" data-view="view-home">Beranda & Mode</button>
+        <button type="button" class="nav-tab" data-view="view-tujuan">Tujuan Pelajaran</button>
+        <button type="button" class="nav-tab" data-view="view-materi">Materi Ajar</button>
+        <button type="button" class="nav-tab" data-view="view-latihan">Latihan Soal</button>
+        <button type="button" class="nav-tab hidden" id="nav-tab-refleksi" data-view="view-refleksi">Evaluasi & Refleksi</button>
+      </nav>
+
+      <div class="audio-bar">
+        <button type="button" class="btn-audio" id="btn-toggle-audio">🔊 Suara: Aktif</button>
+        <input type="range" class="volume-slider" id="slider-volume" min="0" max="100" value="55" title="Atur Volume" />
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT CONTAINER
+       ======================================================================== -->
+  <main class="main-container">
+
+    <!-- 1. BERANDA & PILIHAN MODE PERMAINAN -->
+    <section id="view-home">
+      <div class="hero-banner">
+        <div>
+          <span class="badge badge-amber">Matematika SMA • Kaidah Pencacahan & Peluang</span>
+          <h1 class="hero-title">CHANCE OF SNAKES:<br/>Dye vs. Snakuran</h1>
+          <p class="hero-desc">
+            Bantu <strong>Dye</strong> si dadu berikat kepala merah menaklukkan rintangan ular milik <strong>Snakuran</strong>! Lempar dadu, pecahkan tantangan matematika, naiki tangga keberuntungan, dan capai petak ke-100!
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:inherit;">
+            <button type="button" class="btn-accent" id="btn-hero-start-story">⚔️ Mulai Mode Cerita</button>
+            <button type="button" class="btn-secondary" id="btn-hero-materi">📘 Pelajari Materi Dulu</button>
+          </div>
+        </div>
+
+        <div class="hero-cast">
+          <div class="cast-card">
+            <div class="cast-svg" id="hero-dye-art"></div>
+            <strong style="display:block; font-size:1.05rem;">DYE</strong>
+            <span style="font-size:0.78rem; color:#bbf7d0;">Mentor & Dadu Petualang</span>
+          </div>
+          <div style="font-weight:900; font-size:1.4rem; color:#fbbf24;">VS</div>
+          <div class="cast-card">
+            <div class="cast-svg" id="hero-snakuran-art"></div>
+            <strong style="display:block; font-size:1.05rem;">SNAKURAN</strong>
+            <span style="font-size:0.78rem; color:#ddd6fe;">Kobra Penguasa Papan</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:1.35rem; font-weight:900;">Pilih Mode Permainan</h2>
+          <p style="font-size:0.88rem; color:var(--text-muted);">
+            Selesaikan Mode Cerita (Level 1–3) untuk membuka Pemain Tunggal & Multipemain Lokal.
+          </p>
+        </div>
+      </div>
+
+      <div class="modes-grid">
+        <!-- Mode 1: Story Mode -->
+        <div class="card mode-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="badge badge-green">Mode Utama</span>
+              <span style="font-size:0.82rem; font-weight:800; color:var(--primary);" id="home-story-progress">Progres: 0/3 Level</span>
+            </div>
+            <h3 style="font-size:1.2rem; font-weight:900; margin-bottom:8px;">1. Mode Cerita (Petualangan)</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted);">
+              Ikuti 3 level petualangan melawan Snakuran! Dye akan mengajarkan rumus sebelum permainan dimulai. Balapan 2 dadu menuju petak ke-100!
+            </p>
+          </div>
+          <button type="button" class="btn-primary" id="btn-open-story-select" style="width:100%;">🗺️ Pilih Level Cerita</button>
+        </div>
+
+        <!-- Mode 2: Single Player vs CPU -->
+        <div class="card mode-card locked" id="card-mode-single">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="badge badge-gray" id="badge-single-status">🔒 Terkunci</span>
+              <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">1 vs 1–4 CPU</span>
+            </div>
+            <h3 style="font-size:1.2rem; font-weight:900; margin-bottom:8px;">2. Pemain Tunggal (vs CPU)</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted);">
+              Bertanding melawan 1 hingga 4 lawan komputer (CPU) cerdas di papan 1–100. Pilih karaktermu dan topik soal favoritmu!
+            </p>
+          </div>
+          <button type="button" class="btn-primary" id="btn-open-single-setup" disabled style="width:100%;">🔒 Selesaikan Mode Cerita</button>
+        </div>
+
+        <!-- Mode 3: Local Multiplayer -->
+        <div class="card mode-card locked" id="card-mode-multi">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="badge badge-gray" id="badge-multi-status">🔒 Terkunci</span>
+              <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">2–5 Pemain Lokal</span>
+            </div>
+            <h3 style="font-size:1.2rem; font-weight:900; margin-bottom:8px;">3. Multipemain Lokal</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted);">
+              Main bersama 2–5 teman sebangku dalam satu perangkat secara bergantian! Setiap pemain melempar dadu dan menjawab soal pada gilirannya.
+            </p>
+          </div>
+          <button type="button" class="btn-villain" id="btn-open-multi-setup" disabled style="width:100%;">🔒 Selesaikan Mode Cerita</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PILIH LEVEL MODE CERITA -->
+    <section id="view-story-select" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="badge badge-green">Kampanye Petualangan</span>
+          <h2 style="font-size:1.5rem; font-weight:900; margin-top:4px;">Peta Petualangan Dye vs. Snakuran</h2>
+        </div>
+        <button type="button" class="btn-secondary" id="btn-back-from-story">← Kembali ke Beranda</button>
+      </div>
+      <div class="levels-grid" id="story-levels-container"></div>
+    </section>
+
+    <!-- 3. DIALOG & PENGAJARAN SEBELUM LEVEL -->
+    <section id="view-lesson-dialogue" class="hidden">
+      <div class="dialogue-stage card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <div>
+            <span class="badge badge-amber" id="lesson-level-badge">Level 1</span>
+            <h2 style="font-size:1.35rem; font-weight:900; margin-top:4px;" id="lesson-level-title">Judul Bab</h2>
+          </div>
+          <span style="font-size:0.85rem; font-weight:800; color:var(--text-muted);" id="lesson-step-counter">Langkah 1 / 4</span>
+        </div>
+
+        <div class="dialogue-box" id="dialogue-box-container">
+          <div class="dialogue-avatar" id="dialogue-speaker-avatar"></div>
+          <div style="flex:1;">
+            <strong style="font-size:1.05rem; display:block; margin-bottom:6px;" id="dialogue-speaker-name">Dye</strong>
+            <p style="font-size:0.98rem;" id="dialogue-speaker-text"></p>
+            <div class="formula-board hidden" id="dialogue-formula-card"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="btn-secondary" id="btn-dialogue-prev">← Sebelumnya</button>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn-secondary" id="btn-dialogue-skip">Lewati Pelajaran ⏭️</button>
+            <button type="button" class="btn-primary" id="btn-dialogue-next">Lanjut →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PENGATURAN PEMAIN TUNGGAL / MULTIPEMAIN LOKAL -->
+    <section id="view-setup" class="hidden">
+      <div class="card" style="max-width:640px; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <div>
+            <span class="badge badge-purple" id="setup-mode-badge">Pengaturan Permainan</span>
+            <h2 style="font-size:1.4rem; font-weight:900; margin-top:4px;" id="setup-mode-title">Siapkan Pertandingan</h2>
+          </div>
+          <button type="button" class="btn-secondary" id="btn-cancel-setup">← Batal</button>
+        </div>
+
+        <div class="form-group">
+          <label for="setup-topic-select">Pilih Topik Soal Matematika:</label>
+          <select id="setup-topic-select" class="form-control">
+            <option value="all">Campuran Semua Bab (Bab 1, 2, dan 3)</option>
+            <option value="1">Bab 1: Faktorial, Permutasi & Kombinasi</option>
+            <option value="2">Bab 2: Ruang Sampel, Peluang & Frekuensi Harapan</option>
+            <option value="3">Bab 3: Peluang Kejadian Majemuk</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="setup-count-select" id="setup-count-label">Jumlah Lawan CPU:</label>
+          <select id="setup-count-select" class="form-control"></select>
+        </div>
+
+        <div id="setup-players-inputs"></div>
+
+        <button type="button" class="btn-primary" id="btn-start-custom-match" style="width:100%; margin-top:10px;">
+          🎲 Mulai Pertandingan Ular Tangga!
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. ARENA PERMAINAN ULAR TANGGA (PAPAN 1–100) -->
+    <section id="view-gameplay" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <span class="badge badge-green" id="game-mode-badge">Mode Cerita • Level 1</span>
+          <h2 style="font-size:1.35rem; font-weight:900; margin-top:2px;" id="game-board-title">Reruntuhan Kaidah Pencacahan</h2>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-secondary" id="btn-quick-formula">📐 Catatan Rumus</button>
+          <button type="button" class="btn-secondary" id="btn-exit-match">🚪 Keluar ke Menu</button>
+        </div>
+      </div>
+
+      <div class="game-arena">
+        <!-- Left: 10x10 Board (1 to 100) -->
+        <div class="board-container">
+          <div class="board-stage">
+            <div class="board-grid" id="board-grid"></div>
+            <svg class="board-overlay-svg" id="board-overlay-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+            <div class="tokens-layer" id="board-tokens-layer"></div>
+          </div>
+        </div>
+
+        <!-- Right: Turn Controls, Dice & Scoreboard -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.8rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Panel Giliran & Dadu</span>
+              <span class="badge badge-amber" id="game-difficulty-badge">Tingkat Soal: Mudah</span>
+            </div>
+
+            <div style="margin-top:8px; padding:10px 12px; border-radius:10px; background:#f0fdf4; border:1.5px solid #86efac;" id="turn-banner">
+              <strong style="font-size:1.05rem; color:var(--primary-hover); display:block;" id="turn-banner-title">Giliran: Dye (Kamu)</strong>
+              <span style="font-size:0.84rem; color:var(--text-muted);" id="turn-banner-sub">Klik tombol di bawah untuk mengocok dadu!</span>
+            </div>
+
+            <!-- Two Dice Display for Story Mode / Single Die Display for Other Modes -->
+            <div class="dice-duo-panel" id="dice-panel-container">
+              <div class="dice-box-card active-turn" id="dye-die-card">
+                <span style="font-size:0.78rem; font-weight:800; color:var(--primary);" id="primary-die-label">Dadu Dye (Kamu)</span>
+                <div class="dice-visual" id="primary-dice-visual"></div>
+                <strong style="font-size:0.88rem;" id="primary-dice-value">Siap</strong>
+              </div>
+
+              <div class="dice-box-card" id="enemy-die-card">
+                <span style="font-size:0.78rem; font-weight:800; color:var(--villain);">Dadu Snakuran</span>
+                <div class="dice-visual villain-die" id="enemy-dice-visual"></div>
+                <strong style="font-size:0.88rem; color:var(--villain);" id="enemy-dice-value">Menunggu</strong>
+              </div>
+            </div>
+
+            <button type="button" class="btn-accent" id="btn-roll-dice" style="width:100%; font-size:1.05rem; padding:14px;">
+              🎲 Kocok Dadu Dye!
+            </button>
+
+            <div class="narrator-strip" id="narrator-box">
+              <div class="narrator-icon" id="narrator-avatar"></div>
+              <div style="font-size:0.86rem;">
+                <strong id="narrator-name" style="display:block;">Dye</strong>
+                <span id="narrator-text">Ayo kocok dadumu dan jawab soal matematika untuk melangkah maju!</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.02rem; font-weight:900;">📊 Papan Posisi & Skor</h3>
+            <div class="scoreboard-list" id="scoreboard-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TUJUAN PELAJARAN -->
+    <section id="view-tujuan" class="hidden">
+      <div class="card" style="margin-bottom:18px; background:linear-gradient(135deg, #14532d, #15803d); color:#fff;">
+        <span class="badge badge-amber">Kompetensi Pembelajaran SMA</span>
+        <h2 style="font-size:1.6rem; font-weight:900; margin-top:6px;">Tujuan Pelajaran</h2>
+        <p style="color:#dcfce7; margin-top:6px;">
+          Setelah memainkan <strong>CHANCE OF SNAKES: Dye vs. Snakuran</strong>, peserta didik diharapkan mampu mencapai empat tujuan pembelajaran berikut:
+        </p>
+      </div>
+
+      <div class="edu-grid">
+        <div class="card">
+          <span class="badge badge-green">Tujuan 1</span>
+          <h3 style="font-size:1.1rem; font-weight:800; margin:8px 0;">Faktorial, Permutasi, dan Kombinasi</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Memahami notasi faktorial (<em>n!</em>), aturan pengisian tempat (<em>filling slots</em>), serta mampu membedakan permasalahan permutasi (memperhatikan urutan) dan kombinasi (tidak memperhatikan urutan).
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-amber">Tujuan 2</span>
+          <h3 style="font-size:1.1rem; font-weight:800; margin:8px 0;">Ruang Sampel, Titik Sampel, dan Peluang</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Menentukan anggota ruang sampel <em>n(S)</em> dan titik sampel suatu percobaan acak, menghitung nilai peluang <em>P(A)</em> beserta peluang komplemennya, serta menentukan frekuensi harapan <em>Fh</em>.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-purple">Tujuan 3</span>
+          <h3 style="font-size:1.1rem; font-weight:800; margin:8px 0;">Jenis-Jenis Kejadian Majemuk</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Mengidentifikasi perbedaan dan menghitung peluang kejadian saling lepas, kejadian tidak saling lepas, dua kejadian saling bebas, serta peluang kejadian bersyarat.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-green">Tujuan 4</span>
+          <h3 style="font-size:1.1rem; font-weight:800; margin:8px 0;">Penerapan Rumus dalam Pemecahan Masalah</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Menerapkan rumus kaidah pencacahan dan teori peluang secara tepat dan logis untuk menyelesaikan permasalahan kontekstual dalam kehidupan sehari-hari.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. MATERI AJAR -->
+    <section id="view-materi" class="hidden">
+      <div class="card">
+        <span class="badge badge-amber">Panduan Belajar Interaktif</span>
+        <h2 style="font-size:1.5rem; font-weight:900; margin-top:4px;">Materi Ajar Matematika SMA</h2>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          Pilih bab di bawah ini untuk mempelajari penjelasan konsep, rumus utama, dan contoh soal beserta pembahasannya.
+        </p>
+
+        <div class="materi-tabs" id="materi-tabs-bar">
+          <button type="button" class="nav-tab active" data-materi="1">Bab 1: Faktorial, Permutasi & Kombinasi</button>
+          <button type="button" class="nav-tab" data-materi="2">Bab 2: Dasar-Dasar Peluang</button>
+          <button type="button" class="nav-tab" data-materi="3">Bab 3: Peluang Kejadian Majemuk</button>
+        </div>
+
+        <div id="materi-content-box"></div>
+      </div>
+    </section>
+
+    <!-- 8. LATIHAN SOAL -->
+    <section id="view-latihan" class="hidden">
+      <div class="card" style="max-width:780px; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <span class="badge badge-green">Latihan Mandiri</span>
+            <h2 style="font-size:1.45rem; font-weight:900; margin-top:4px;">Bank Latihan Soal Matematika</h2>
+          </div>
+          <div style="background:var(--accent-light); padding:8px 14px; border-radius:12px; font-weight:800; color:#92400e;">
+            Skor Latihan: <span id="practice-score-val">0</span> (<span id="practice-correct-val">0</span>/<span id="practice-total-val">0</span> Benar)
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+          <div>
+            <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Filter Topik Bab:</label>
+            <select id="practice-topic-filter" class="form-control">
+              <option value="all">Semua Bab (Campuran)</option>
+              <option value="1">Bab 1: Faktorial, Permutasi & Kombinasi</option>
+              <option value="2">Bab 2: Dasar-Dasar Peluang</option>
+              <option value="3">Bab 3: Peluang Kejadian Majemuk</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Filter Tingkat Kesulitan:</label>
+            <select id="practice-diff-filter" class="form-control">
+              <option value="all">Semua Tingkat</option>
+              <option value="Mudah">Mudah</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Sulit">Sulit</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-subtle); padding:18px; border-radius:var(--radius-md); border:1.5px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span class="badge badge-purple" id="practice-q-meta">Bab 1 • Mudah</span>
+            <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);" id="practice-q-formula">Rumus: n!</span>
+          </div>
+          <p style="font-size:1.05rem; font-weight:700;" id="practice-q-text">Memuat soal...</p>
+          <div class="options-stack" id="practice-options-box"></div>
+          <div class="explanation-box hidden" id="practice-explanation-box"></div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button type="button" class="btn-primary" id="btn-next-practice">Soal Berikutnya →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. EVALUASI & REFLEKSI PEMBELAJARAN (MUNCUL SETELAH MODE CERITA SELESAI) -->
+    <section id="view-refleksi" class="hidden">
+      <div class="card" style="max-width:820px; margin:0 auto;">
+        <span class="badge badge-amber">Evaluasi Akhir & Refleksi Diri</span>
+        <h2 style="font-size:1.6rem; font-weight:900; margin-top:4px;">Evaluasi & Refleksi Pembelajaran</h2>
+        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:18px;">
+          Selamat telah menaklukkan seluruh tantangan Mode Cerita dan mengalahkan Snakuran! Berikut adalah hasil evaluasi belajarmu.
+        </p>
+
+        <div class="edu-grid" style="margin-bottom:20px;">
+          <div class="card" style="background:#f0fdf4; border-color:#86efac; text-align:center;">
+            <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">Total Skor Mode Cerita</span>
+            <strong style="font-size:1.8rem; color:var(--primary); display:block;" id="eval-total-score">0</strong>
+          </div>
+          <div class="card" style="background:#fffbeb; border-color:#fcd34d; text-align:center;">
+            <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">Akurasi Jawaban</span>
+            <strong style="font-size:1.8rem; color:var(--accent); display:block;" id="eval-accuracy">0%</strong>
+          </div>
+          <div class="card" style="background:#f5f3ff; border-color:#c4b5fd; text-align:center;">
+            <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">Predikat Penguasaan</span>
+            <strong style="font-size:1.15rem; color:var(--villain); display:block; margin-top:6px;" id="eval-mastery-badge">Penjelajah Matematika</strong>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--bg-subtle); margin-bottom:20px;">
+          <h3 style="font-size:1rem; font-weight:800; margin-bottom:10px;">Rincian Skor per Level Mode Cerita:</h3>
+          <div id="eval-level-breakdown" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <form id="reflection-form">
+          <h3 style="font-size:1.15rem; font-weight:900; margin-bottom:12px;">Lembar Refleksi Siswa</h3>
+          <div class="form-group">
+            <label for="ref-learned">1. Apa hal terpenting yang kamu pelajari setelah bermain CHANCE OF SNAKES?</label>
+            <textarea id="ref-learned" class="form-control" rows="3" required placeholder="Tuliskan konsep atau rumus matematika yang kini lebih kamu pahami..."></textarea>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label for="ref-easiest">2. Topik matematika mana yang paling MUDAH bagimu?</label>
+              <select id="ref-easiest" class="form-control">
+                <option value="Faktorial & Aturan Pengisian Tempat">Faktorial & Aturan Pengisian Tempat</option>
+                <option value="Permutasi & Kombinasi">Permutasi & Kombinasi</option>
+                <option value="Ruang Sampel, Peluang & Frekuensi Harapan">Ruang Sampel, Peluang & Frekuensi Harapan</option>
+                <option value="Peluang Kejadian Majemuk">Peluang Kejadian Majemuk</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ref-hardest">3. Topik matematika mana yang paling SULIT bagimu?</label>
+              <select id="ref-hardest" class="form-control">
+                <option value="Peluang Kejadian Majemuk">Peluang Kejadian Majemuk</option>
+                <option value="Permutasi & Kombinasi">Permutasi & Kombinasi</option>
+                <option value="Ruang Sampel, Peluang & Frekuensi Harapan">Ruang Sampel, Peluang & Frekuensi Harapan</option>
+                <option value="Faktorial & Aturan Pengisian Tempat">Faktorial & Aturan Pengisian Tempat</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ref-helpful">4. Apakah permainan Ular Tangga bersama Dye membantumu memahami materi peluang?</label>
+            <select id="ref-helpful" class="form-control">
+              <option value="Sangat Membantu — Belajar sambil bermain membuat rumus lebih mudah diingat!">Sangat Membantu — Belajar sambil bermain membuat rumus lebih mudah diingat!</option>
+              <option value="Cukup Membantu — Latihan soalnya melatih ketelitian saya.">Cukup Membantu — Latihan soalnya melatih ketelitian saya.</option>
+              <option value="Perlu Latihan Tambahan — Saya ingin mengulang bagian materi ajar.">Perlu Latihan Tambahan — Saya ingin mengulang bagian materi ajar.</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">💾 Simpan & Tampilkan Sertifikat Refleksi</button>
+        </form>
+
+        <div id="reflection-certificate" class="hidden" style="margin-top:20px; background:#f0fdf4; border:2px solid var(--primary); border-radius:var(--radius-lg); padding:20px;">
+          <span class="badge badge-green">Refleksi Tersimpan</span>
+          <h3 style="font-size:1.25rem; font-weight:900; margin:6px 0; color:var(--primary-hover);">Ringkasan Refleksi Pembelajaran</h3>
+          <div id="reflection-summary-content" style="font-size:0.92rem; line-height:1.6;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODALS (MATH QUESTION POPUP, VICTORY SCREEN, QUICK FORMULA, KONSEP PROYEK)
+       ======================================================================== -->
+
+  <!-- Modal 1: Math Question Popup -->
+  <div class="modal-backdrop hidden" id="modal-question">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="badge badge-amber" id="mq-meta">Bab 1 • Mudah</span>
+        <span style="font-size:0.85rem; font-weight:800; color:var(--primary);" id="mq-dice-info">Hasil Dadu: 4 Langkah</span>
+      </div>
+      <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;" id="mq-formula">Rumus: n!</div>
+      <h3 style="font-size:1.12rem; font-weight:800; line-height:1.45;" id="mq-question">Pertanyaan</h3>
+
+      <div class="options-stack" id="mq-options"></div>
+
+      <div class="explanation-box hidden" id="mq-explanation"></div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+        <button type="button" class="btn-primary hidden" id="btn-mq-continue">Lanjutkan Giliran →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Victory / Level Complete -->
+  <div class="modal-backdrop hidden" id="modal-victory">
+    <div class="modal-card" style="text-align:center;">
+      <div style="width:104px; height:104px; margin:0 auto 12px;" id="victory-avatar"></div>
+      <span class="badge badge-amber" id="victory-badge">Level Selesai!</span>
+      <h2 style="font-size:1.55rem; font-weight:900; margin:8px 0;" id="victory-title">Selamat!</h2>
+      <p style="font-size:0.95rem; color:var(--text-muted); margin-bottom:16px;" id="victory-desc"></p>
+
+      <div style="background:var(--bg-subtle); padding:14px; border-radius:var(--radius-md); margin-bottom:18px; font-weight:800;" id="victory-score-box"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;" id="victory-actions"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Quick Formula Sheet During Match -->
+  <div class="modal-backdrop hidden" id="modal-formula-sheet">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.2rem; font-weight:900;">📐 Catatan Rumus Cepat dari Dye</h3>
+        <button type="button" class="btn-secondary" id="btn-close-formula-sheet">✕ Tutup</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px; font-size:0.9rem;">
+        <div class="formula-board" style="margin-top:0;">
+          <h4>Bab 1: Faktorial, Permutasi & Kombinasi</h4>
+          <div>• Faktorial: <span class="formula-pill">n! = n × (n - 1) × ... × 1</span> (0! = 1)</div>
+          <div>• Permutasi (Urutan Penting): <span class="formula-pill">P(n, r) = n! / (n - r)!</span></div>
+          <div>• Kombinasi (Urutan Bebas): <span class="formula-pill">C(n, r) = n! / [r! × (n - r)!]</span></div>
+        </div>
+        <div class="formula-board" style="margin-top:0;">
+          <h4>Bab 2: Dasar-Dasar Peluang</h4>
+          <div>• Nilai Peluang: <span class="formula-pill">P(A) = n(A) / n(S)</span></div>
+          <div>• Komplemen: <span class="formula-pill">P(A') = 1 - P(A)</span></div>
+          <div>• Frekuensi Harapan: <span class="formula-pill">Fh(A) = P(A) × n</span></div>
+        </div>
+        <div class="formula-board" style="margin-top:0;">
+          <h4>Bab 3: Peluang Kejadian Majemuk</h4>
+          <div>• Saling Lepas: <span class="formula-pill">P(A ∪ B) = P(A) + P(B)</span></div>
+          <div>• Tidak Saling Lepas: <span class="formula-pill">P(A ∪ B) = P(A) + P(B) - P(A ∩ B)</span></div>
+          <div>• Saling Bebas: <span class="formula-pill">P(A ∩ B) = P(A) × P(B)</span></div>
+          <div>• Bersyarat: <span class="formula-pill">P(A | B) = P(A ∩ B) / P(B)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Dokumentasi Konsep Proyek (Terpisah dari Antarmuka Gim) -->
+  <div class="modal-backdrop hidden" id="modal-konsep">
+    <div class="modal-card" style="max-width:700px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <span class="badge badge-purple">Dokumentasi Proyek</span>
+          <h3 style="font-size:1.3rem; font-weight:900; margin-top:4px;">Konsep Permainan: CHANCE OF SNAKES</h3>
+        </div>
+        <button type="button" class="btn-secondary" id="btn-close-konsep">✕ Tutup</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px; font-size:0.92rem; color:var(--text-main);">
+        <div>
+          <h4 style="font-weight:800; color:var(--primary); margin-bottom:4px;">1. Gagasan Utama & Tujuan Edukatif</h4>
+          <p>
+            <strong>CHANCE OF SNAKES: Dye vs. Snakuran</strong> adalah media pembelajaran interaktif berbasis permainan papan <em>Ular Tangga</em> (100 petak) yang dirancang untuk siswa Sekolah Menengah Atas (SMA). Permainan ini mengintegrasikan konsep <strong>Kaidah Pencacahan</strong>, <strong>Peluang Dasar</strong>, dan <strong>Kejadian Majemuk</strong> langsung ke dalam mekanika lempar dadu dan pergerakan bidak.
+          </p>
+        </div>
+        <div>
+          <h4 style="font-weight:800; color:var(--primary); margin-bottom:4px;">2. Desain Karakter Orisinal</h4>
+          <p>
+            • <strong>Dye (Protagonis):</strong> Dadu bersisi enam berbentuk kartun yang mengenakan ikat kepala (bandana) merah tanpa fitur wajah manusia, berperan sebagai mentor matematika yang ramah.<br/>
+            • <strong>Snakuran (Antagonis):</strong> Ular kobra ungu-zamrud berpenutup mata (<em>eyepatch</em>) tanpa wajah manusia yang menjadi rival balapan pemain sekaligus simbol rintangan ular pada papan.
+          </p>
+        </div>
+        <div>
+          <h4 style="font-weight:800; color:var(--primary); margin-bottom:4px;">3. Alur Pedagogis & Mode Permainan</h4>
+          <p>
+            Siswa memulai dari <strong>Mode Cerita</strong> (3 level bertahap dengan sesi penjelasan rumus oleh Dye sebelum bermain). Setelah menaklukkan Snakuran di Level 3, siswa membuka <strong>Evaluasi & Refleksi Pembelajaran</strong> serta dua mode bermain tambahan: <strong>Pemain Tunggal (vs 1–4 CPU)</strong> dan <strong>Multipemain Lokal (2–5 siswa dalam satu perangkat)</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Custom Confirm Dialog (Pengganti confirm() bawaan browser) -->
+  <div class="modal-backdrop hidden" id="modal-confirm">
+    <div class="modal-card" style="max-width:420px; text-align:center;">
+      <h3 style="font-size:1.2rem; font-weight:900; margin-bottom:8px;" id="confirm-title">Konfirmasi</h3>
+      <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:18px;" id="confirm-message">Apakah kamu yakin?</p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" class="btn-secondary" id="btn-confirm-cancel">Batal</button>
+        <button type="button" class="btn-primary" id="btn-confirm-ok" style="background:var(--danger); box-shadow:0 4px 0 #991b1b;">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="footer">
+    <div>CHANCE OF SNAKES: Dye vs. Snakuran • Media Pembelajaran Interaktif Matematika SMA</div>
+    <div style="margin-top:4px;">
+      <button type="button" class="footer-link" id="btn-open-konsep">Dokumentasi Konsep Proyek</button>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       APPLICATION SCRIPT (MODULAR VANILLA JS — ZERO EXTERNAL DEPENDENCIES)
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         A. SVG ARTWORK GENERATOR (NO HUMAN FACIAL FEATURES)
+         ====================================================================== */
+      function getDyeSVG() {
+        return `
+          <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Dye">
+            <!-- Shadow -->
+            <ellipse cx="60" cy="108" rx="34" ry="7" fill="rgba(15,23,42,0.18)" />
+            <!-- Red Bandana Tails -->
+            <path d="M94 34 L114 24 L108 38 L116 47 L94 43 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round" />
+            <!-- Six-Sided Die Body -->
+            <rect x="22" y="26" width="76" height="76" rx="18" fill="#ffffff" stroke="#1e293b" stroke-width="4.5" />
+            <!-- Inner Subtle Cube Edge -->
+            <rect x="28" y="32" width="64" height="64" rx="13" fill="none" stroke="#e2e8f0" stroke-width="2" />
+            <!-- Red Bandana Headband -->
+            <path d="M21 38 Q60 44 99 38 L99 28 Q60 33 21 28 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="3" />
+            <!-- Bandana Knot -->
+            <circle cx="95" cy="34" r="6.5" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2.5" />
+            <!-- Die Pips (5-pip pattern, NO eyes/mouth/face) -->
+            <circle cx="42" cy="56" r="6" fill="#1e293b" />
+            <circle cx="78" cy="56" r="6" fill="#1e293b" />
+            <circle cx="60" cy="70" r="6.5" fill="#dc2626" />
+            <circle cx="42" cy="84" r="6" fill="#1e293b" />
+            <circle cx="78" cy="84" r="6" fill="#1e293b" />
+          </svg>
+        `;
+      }
+
+      function getSnakuranSVG() {
+        return `
+          <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Snakuran">
+            <!-- Shadow -->
+            <ellipse cx="60" cy="109" rx="38" ry="7" fill="rgba(15,23,42,0.22)" />
+            <!-- Coiled Cobra Body -->
+            <path d="M30 98 C25 84, 95 84, 90 98 C86 106, 34 106, 30 98 Z" fill="#5b21b6" stroke="#2e1065" stroke-width="3.5" />
+            <path d="M36 85 C32 73, 88 73, 84 85 C80 92, 40 92, 36 85 Z" fill="#6d28d9" stroke="#2e1065" stroke-width="3.5" />
+            <!-- Cobra Hood -->
+            <path d="M60 16 C32 16, 22 44, 34 68 C42 82, 78 82, 86 68 C98 44, 88 16, 60 16 Z" fill="#7c3aed" stroke="#2e1065" stroke-width="4" />
+            <!-- Emerald Belly Pattern on Hood -->
+            <path d="M60 26 C44 26, 40 48, 46 70 L74 70 C80 48, 76 26, 60 26 Z" fill="#10b981" stroke="#065f46" stroke-width="2.5" />
+            <!-- Hood Scale Stripes -->
+            <line x1="48" y1="44" x2="72" y2="44" stroke="#065f46" stroke-width="3" stroke-linecap="round" />
+            <line x1="47" y1="54" x2="73" y2="54" stroke="#065f46" stroke-width="3" stroke-linecap="round" />
+            <line x1="49" y1="64" x2="71" y2="64" stroke="#065f46" stroke-width="3" stroke-linecap="round" />
+            <!-- Cobra Crown / Head Shield (No human face) -->
+            <path d="M43 24 Q60 14 77 24 L74 37 Q60 41 46 37 Z" fill="#4c1d95" stroke="#1e1b4b" stroke-width="3" />
+            <!-- Forked Serpent Tongue -->
+            <path d="M60 39 L60 49 L55 54 M60 49 L65 54" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Black Pirate Eyepatch Strap & Patch -->
+            <line x1="43" y1="26" x2="77" y2="33" stroke="#0f172a" stroke-width="3.5" />
+            <path d="M46 24 L61 27 L59 36 Q52 38 46 33 Z" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+          </svg>
+        `;
+      }
+
+      function getTokenSVG(colorHex, labelChar) {
+        return `
+          <svg viewBox="0 0 80 80" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="34" fill="${colorHex}" stroke="#ffffff" stroke-width="5" />
+            <circle cx="40" cy="40" r="26" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
+            <text x="40" y="49" text-anchor="middle" fill="#ffffff" font-size="28" font-weight="900" font-family="sans-serif">${labelChar}</text>
+          </svg>
+        `;
+      }
+
+      function getDiceFaceSVG(val, isVillain = false) {
+        const pipColor = isVillain ? "#fbbf24" : (val === 1 || val === 4 ? "#dc2626" : "#1e293b");
+        const coords = {
+          1: [[50, 50]],
+          2: [[28, 28], [72, 72]],
+          3: [[26, 26], [50, 50], [74, 74]],
+          4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+          5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
+          6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]]
+        };
+        const dots = (coords[val] || coords[1])
+          .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="9.5" fill="${pipColor}" />`)
+          .join("");
+        return `<svg viewBox="0 0 100 100" width="52" height="52" xmlns="http://www.w3.org/2000/svg">${dots}</svg>`;
+      }
+
+      /* ======================================================================
+         B. WEB AUDIO API SYNTHESIZER (BACKGROUND MUSIC & SOUND EFFECTS)
+         ====================================================================== */
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        volume: 0.55,
+        bgmTimer: null,
+        bgmStep: 0,
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          if (!this.bgmTimer && !this.muted) {
+            this.startBGM();
+          }
+        },
+
+        playTone(freq, duration, type = "triangle", gainLevel = 0.18, delay = 0) {
+          if (this.muted || this.volume <= 0) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          const effectiveGain = gainLevel * this.volume;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(effectiveGain, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+
+        click() {
+          this.playTone(540, 0.07, "sine", 0.16);
+        },
+
+        diceRoll() {
+          const notes = [280, 360, 310, 440, 390, 520];
+          notes.forEach((f, idx) => this.playTone(f, 0.06, "square", 0.11, idx * 0.065));
+        },
+
+        step() {
+          this.playTone(460, 0.06, "triangle", 0.14);
+        },
+
+        ladder() {
+          const notes = [330, 392, 494, 587, 659, 784];
+          notes.forEach((f, idx) => this.playTone(f, 0.13, "triangle", 0.2, idx * 0.07));
+        },
+
+        snake() {
+          const notes = [480, 415, 349, 277, 220, 165];
+          notes.forEach((f, idx) => this.playTone(f, 0.14, "sawtooth", 0.15, idx * 0.075));
+        },
+
+        correct() {
+          this.playTone(523.25, 0.12, "triangle", 0.24, 0);
+          this.playTone(659.25, 0.12, "triangle", 0.24, 0.09);
+          this.playTone(783.99, 0.24, "triangle", 0.26, 0.18);
+        },
+
+        wrong() {
+          this.playTone(220, 0.18, "sawtooth", 0.2, 0);
+          this.playTone(174.61, 0.28, "sawtooth", 0.2, 0.15);
+        },
+
+        victory() {
+          const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
+          fanfare.forEach((f, idx) => this.playTone(f, 0.22, "triangle", 0.25, times[idx]));
+        },
+
+        startBGM() {
+          if (this.bgmTimer) clearInterval(this.bgmTimer);
+          // Cheerful adventure melody loop (C Major / Pentatonic)
+          const melody = [
+            261.63, 329.63, 392.00, 329.63,
+            293.66, 349.23, 440.00, 349.23,
+            329.63, 392.00, 523.25, 493.88,
+            392.00, 329.63, 293.66, 246.94
+          ];
+          this.bgmTimer = setInterval(() => {
+            if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+            const note = melody[this.bgmStep % melody.length];
+            this.playTone(note, 0.26, "sine", 0.045, 0);
+            this.bgmStep++;
+          }, 420);
+        }
+      };
+
+      /* ======================================================================
+         C. STORY LEVELS, LESSON DIALOGUES & STUDY CONTENT (100% BAHASA INDONESIA)
+         ====================================================================== */
+      const STORY_LEVELS = [
+        {
+          id: 1,
+          title: "Bab 1: Faktorial, Permutasi & Kombinasi",
+          boardName: "Lembah Kaidah Pencacahan",
+          subtitle: "Faktorial, Aturan Pengisian Tempat, Permutasi, dan Kombinasi",
+          desc: "Dye membimbingmu memahami cara menghitung susunan dan pilihan sebelum beradu cepat dengan Snakuran menuju petak ke-100.",
+          ladders: { 4: 25, 13: 46, 28: 55, 42: 63, 52: 74, 66: 87, 71: 92 },
+          snakes: { 27: 6, 39: 17, 49: 29, 61: 37, 76: 54, 88: 64, 96: 69, 98: 58 },
+          dialogues: [
+            {
+              speaker: "Dye",
+              text: "Halo petualang! Aku Dye. Snakuran telah menyebarkan ular-ularnya di papan 100 petak ini. Sebelum kita melempar dadu, mari kita kuasai dulu senjata utama kita: Kaidah Pencacahan!",
+              formulaTitle: "1. Faktorial & Aturan Pengisian Tempat",
+              formulaHTML: `
+                <div>• <strong>Faktorial (n!):</strong> Perkalian bilangan asli berurutan dari <em>n</em> hingga 1.</div>
+                <div class="formula-pill">n! = n × (n - 1) × (n - 2) × ... × 2 × 1</div> (dengan <strong>0! = 1</strong>)
+                <div style="margin-top:6px;">• <strong>Contoh:</strong> 4! = 4 × 3 × 2 × 1 = <strong>24</strong>.</div>
+                <div>• <strong>Aturan Perkalian:</strong> Jika ada 3 baju dan 2 celana, banyak pasangan pakaian = 3 × 2 = <strong>6 cara</strong>.</div>
+              `
+            },
+            {
+              speaker: "Dye",
+              text: "Selanjutnya, bedakan Permutasi dan Kombinasi! Ingat kata kuncinya: Permutasi memperhatikan URUTAN (seperti jabatan ketua & sekretaris), sedangkan Kombinasi TIDAK memperhatikan urutan (seperti memilih anggota tim).",
+              formulaTitle: "2. Rumus Permutasi & Kombinasi",
+              formulaHTML: `
+                <div>• <strong>Permutasi r unsur dari n unsur:</strong></div>
+                <div class="formula-pill">P(n, r) = n! / (n - r)!</div>
+                <div style="margin-top:6px;">• <strong>Kombinasi r unsur dari n unsur:</strong></div>
+                <div class="formula-pill">C(n, r) = n! / [r! × (n - r)!]</div>
+                <div style="margin-top:6px;">• <strong>Contoh:</strong> Memilih 2 wakil dari 5 siswa: C(5,2) = 5! / (2!×3!) = (5×4)/2 = <strong>10 cara</strong>.</div>
+              `
+            },
+            {
+              speaker: "Snakuran",
+              text: "Ssshhh... Jangan besar kepala dulu, Dye! Aku juga ikut melempar daduku sendiri di papan ini! Lihat saja siapa yang lebih dulu mencapai petak 100!",
+              formulaTitle: null,
+              formulaHTML: null
+            },
+            {
+              speaker: "Dye",
+              text: "Tantangan diterima, Snakuran! Ayo petualang, setiap kali kamu melempar dadu, jawab soal matematika dengan benar agar kita melangkah maju mendahului Snakuran!",
+              formulaTitle: null,
+              formulaHTML: null
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Bab 2: Dasar-Dasar Peluang",
+          boardName: "Kuil Ruang Sampel & Peluang",
+          subtitle: "Ruang Sampel, Titik Sampel, Nilai Peluang, dan Frekuensi Harapan",
+          desc: "Masuki wilayah kedua! Hitung peluang dadu, koin, bola, dan frekuensi harapan untuk mendaki tangga menuju puncak kuil.",
+          ladders: { 3: 22, 11: 32, 24: 47, 36: 59, 50: 72, 62: 83, 73: 94 },
+          snakes: { 26: 8, 41: 19, 53: 31, 65: 43, 78: 51, 86: 60, 95: 67, 99: 70 },
+          dialogues: [
+            {
+              speaker: "Dye",
+              text: "Hebat! Kita berhasil melewati Lembah Kaidah Pencacahan! Kini kita tiba di Kuil Ruang Sampel & Peluang. Mari pahami konsep dasar peluang suatu kejadian.",
+              formulaTitle: "1. Ruang Sampel, Titik Sampel & Nilai Peluang",
+              formulaHTML: `
+                <div>• <strong>Ruang Sampel (S):</strong> Himpunan semua hasil yang mungkin dari suatu percobaan.</div>
+                <div>• <strong>Nilai Peluang Kejadian A:</strong></div>
+                <div class="formula-pill">P(A) = n(A) / n(S)</div> (nilai selalu <strong>0 ≤ P(A) ≤ 1</strong>)
+                <div style="margin-top:6px;">• <strong>Peluang Komplemen (Bukan A):</strong> <span class="formula-pill">P(A') = 1 - P(A)</span></div>
+              `
+            },
+            {
+              speaker: "Dye",
+              text: "Selain nilai peluang, kita juga bisa memperkirakan berapa kali suatu kejadian diharapkan muncul dalam sejumlah percobaan menggunakan Frekuensi Harapan!",
+              formulaTitle: "2. Rumus Frekuensi Harapan",
+              formulaHTML: `
+                <div>• <strong>Frekuensi Harapan (Fh):</strong></div>
+                <div class="formula-pill">Fh(A) = P(A) × banyak percobaan (n)</div>
+                <div style="margin-top:6px;">• <strong>Contoh:</strong> Sebuah dadu dilempar 60 kali. Peluang muncul mata dadu 5 adalah 1/6, sehingga Fh = (1/6) × 60 = <strong>10 kali</strong>.</div>
+              `
+            },
+            {
+              speaker: "Snakuran",
+              text: "Hiss! Peluangmu menang di kuil ini sangat kecil, Dye! Ular-ularku siap menjatuhkanmu!",
+              formulaTitle: null,
+              formulaHTML: null
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: "Bab 3: Peluang Kejadian Majemuk",
+          boardName: "Benteng Puncak Snakuran",
+          subtitle: "Kejadian Saling Lepas, Tidak Saling Lepas, Bebas, dan Bersyarat",
+          desc: "Pertarungan terakhir melawan Snakuran! Kuasai gabungan dan irisan kejadian majemuk untuk meruntuhkan benteng Snakuran.",
+          ladders: { 5: 26, 14: 38, 23: 48, 35: 57, 51: 75, 64: 85, 72: 93 },
+          snakes: { 29: 7, 43: 18, 56: 33, 68: 44, 79: 52, 89: 61, 97: 66, 99: 45 },
+          dialogues: [
+            {
+              speaker: "Snakuran",
+              text: "Selamat datang di Benteng Puncakku, Dye! Di sini jebakan ularku jauh lebih berbahaya. Kau tidak akan pernah mencapai petak 100!",
+              formulaTitle: null,
+              formulaHTML: null
+            },
+            {
+              speaker: "Dye",
+              text: "Jangan gentar! Untuk menaklukkan benteng ini, kita harus memahami hubungan ATAU (gabungan ∪) dan DAN (irisan ∩) pada kejadian majemuk.",
+              formulaTitle: "1. Kejadian Saling Lepas & Tidak Saling Lepas (ATAU)",
+              formulaHTML: `
+                <div>• <strong>Saling Lepas (Tidak punya irisan):</strong></div>
+                <div class="formula-pill">P(A ∪ B) = P(A) + P(B)</div>
+                <div style="margin-top:6px;">• <strong>Tidak Saling Lepas (Ada irisan A ∩ B):</strong></div>
+                <div class="formula-pill">P(A ∪ B) = P(A) + P(B) - P(A ∩ B)</div>
+              `
+            },
+            {
+              speaker: "Dye",
+              text: "Terakhir, perhatikan Kejadian Saling Bebas dan Kejadian Bersyarat ketika dua peristiwa terjadi bersamaan atau berurutan!",
+              formulaTitle: "2. Kejadian Saling Bebas & Bersyarat",
+              formulaHTML: `
+                <div>• <strong>Saling Bebas (Tidak saling memengaruhi):</strong></div>
+                <div class="formula-pill">P(A ∩ B) = P(A) × P(B)</div>
+                <div style="margin-top:6px;">• <strong>Kejadian Bersyarat (Peluang A jika B sudah terjadi):</strong></div>
+                <div class="formula-pill">P(A | B) = P(A ∩ B) / P(B)</div>
+              `
+            },
+            {
+              speaker: "Dye",
+              text: "Semua materi sudah kita kuasai! Ayo menangkan balapan terakhir ini dan kalahkan Snakuran selamanya!",
+              formulaTitle: null,
+              formulaHTML: null
+            }
+          ]
+        }
+      ];
+
+      const MATERI_CONTENT = {
+        1: `
+          <h3 style="font-size:1.25rem; font-weight:900; color:var(--primary); margin-bottom:8px;">Bab 1: Faktorial, Aturan Pengisian Tempat, Permutasi & Kombinasi</h3>
+          <p style="margin-bottom:12px;">Kaidah pencacahan digunakan untuk menghitung banyaknya seluruh kemungkinan susunan atau pilihan dari suatu percobaan tanpa harus mendaftarnya satu per satu.</p>
+          <div class="formula-board">
+            <h4>1. Notasi Faktorial & Aturan Perkalian</h4>
+            <p>Untuk setiap bilangan asli <em>n</em>, berlaku: <span class="formula-pill">n! = n × (n - 1) × (n - 2) × ... × 2 × 1</span>, dengan kesepakatan <strong>0! = 1</strong>.</p>
+            <p style="margin-top:6px;"><strong>Contoh Soal:</strong> Hitung nilai dari 6! / 4!.<br/>
+            <strong>Pembahasan:</strong> (6 × 5 × 4!) / 4! = 6 × 5 = <strong>30</strong>.</p>
+          </div>
+          <div class="formula-board">
+            <h4>2. Permutasi (Memperhatikan Urutan)</h4>
+            <p>Digunakan apabila urutan posisi membedakan hasil (misalnya: pemilihan ketua, sekretaris, bendahara, atau penyusunan angka).</p>
+            <div class="formula-pill">P(n, r) = n! / (n - r)!</div>
+            <p style="margin-top:6px;"><strong>Contoh Soal:</strong> Dari 5 kandidat akan dipilih ketua dan wakil ketua. Banyak susunan yang mungkin adalah P(5, 2) = 5! / 3! = 5 × 4 = <strong>20 susunan</strong>.</p>
+          </div>
+          <div class="formula-board">
+            <h4>3. Kombinasi (Tidak Memperhatikan Urutan)</h4>
+            <p>Digunakan apabila urutan tidak membedakan hasil (misalnya: pemilihan anggota tim, pengambilan bola sekaligus, atau jabat tangan).</p>
+            <div class="formula-pill">C(n, r) = n! / [r! × (n - r)!]</div>
+            <p style="margin-top:6px;"><strong>Contoh Soal:</strong> Dari 6 siswa akan dipilih 3 siswa untuk tim cerdas cermat. Banyak tim yang dapat dibentuk adalah C(6, 3) = (6 × 5 × 4) / (3 × 2 × 1) = <strong>20 tim</strong>.</p>
+          </div>
+        `,
+        2: `
+          <h3 style="font-size:1.25rem; font-weight:900; color:var(--primary); margin-bottom:8px;">Bab 2: Ruang Sampel, Titik Sampel, Nilai Peluang & Frekuensi Harapan</h3>
+          <p style="margin-bottom:12px;">Teori peluang mengukur seberapa besar kemungkinan terjadinya suatu peristiwa dalam percobaan acak.</p>
+          <div class="formula-board">
+            <h4>1. Ruang Sampel & Titik Sampel</h4>
+            <p>• <strong>Ruang Sampel (S):</strong> Himpunan semua kejadian yang mungkin muncul. Contoh pada pelemparan 1 dadu: S = {1, 2, 3, 4, 5, 6}, sehingga <strong>n(S) = 6</strong>.</p>
+            <p>• <strong>Titik Sampel:</strong> Setiap anggota tunggal di dalam ruang sampel.</p>
+            <p>• Untuk <em>k</em> koin: <span class="formula-pill">n(S) = 2^k</span> | Untuk <em>k</em> dadu: <span class="formula-pill">n(S) = 6^k</span></p>
+          </div>
+          <div class="formula-board">
+            <h4>2. Nilai Peluang & Peluang Komplemen</h4>
+            <div class="formula-pill">P(A) = n(A) / n(S)</div>
+            <p style="margin-top:6px;">Peluang kejadian bukan A (komplemen): <span class="formula-pill">P(A') = 1 - P(A)</span></p>
+            <p style="margin-top:6px;"><strong>Contoh Soal:</strong> Dalam kantong terdapat 4 bola merah dan 6 bola biru. Jika diambil 1 bola secara acak, peluang terambil bola merah adalah P(Merah) = 4 / (4 + 6) = 4/10 = <strong>2/5</strong>.</p>
+          </div>
+          <div class="formula-board">
+            <h4>3. Frekuensi Harapan</h4>
+            <div class="formula-pill">Fh(A) = P(A) × n</div>
+            <p style="margin-top:6px;"><strong>Contoh Soal:</strong> Dua uang logam dilempar bersama sebanyak 80 kali. Peluang muncul keduanya gambar (GG) adalah 1/4, maka frekuensi harapannya = (1/4) × 80 = <strong>20 kali</strong>.</p>
+          </div>
+        `,
+        3: `
+          <h3 style="font-size:1.25rem; font-weight:900; color:var(--primary); margin-bottom:8px;">Bab 3: Peluang Kejadian Majemuk</h3>
+          <p style="margin-bottom:12px;">Kejadian majemuk adalah gabungan atau irisan dari dua atau lebih kejadian sederhana.</p>
+          <div class="formula-board">
+            <h4>1. Kejadian Saling Lepas & Tidak Saling Lepas</h4>
+            <p>• <strong>Saling Lepas (A ∩ B = ∅):</strong> Kedua kejadian tidak mungkin terjadi bersamaan.<br/>
+            <span class="formula-pill">P(A ∪ B) = P(A) + P(B)</span></p>
+            <p style="margin-top:6px;">• <strong>Tidak Saling Lepas:</strong> Kedua kejadian memiliki irisan.<br/>
+            <span class="formula-pill">P(A ∪ B) = P(A) + P(B) - P(A ∩ B)</span></p>
+            <p style="margin-top:6px;"><strong>Contoh:</strong> Pada 1 dadu, peluang muncul mata genap {2,4,6} atau prima {2,3,5} adalah 3/6 + 3/6 - 1/6 = <strong>5/6</strong>.</p>
+          </div>
+          <div class="formula-board">
+            <h4>2. Kejadian Saling Bebas & Kejadian Bersyarat</h4>
+            <p>• <strong>Saling Bebas:</strong> Terjadinya A tidak memengaruhi peluang B.<br/>
+            <span class="formula-pill">P(A ∩ B) = P(A) × P(B)</span></p>
+            <p style="margin-top:6px;">• <strong>Kejadian Bersyarat:</strong> Peluang A terjadi dengan syarat B telah terjadi lebih dulu.<br/>
+            <span class="formula-pill">P(A | B) = P(A ∩ B) / P(B)</span></p>
+            <p style="margin-top:6px;"><strong>Contoh Saling Bebas:</strong> Pelemparan 1 koin dan 1 dadu, peluang muncul Angka dan mata 6 = (1/2) × (1/6) = <strong>1/12</strong>.</p>
+          </div>
+        `
+      };
+
+      /* ======================================================================
+         D. VERIFIED SMA MATHEMATICS QUESTION BANK (54 QUESTIONS: 18 PER TOPIC)
+         ====================================================================== */
+      const QUESTION_BANK = [
+        // --- BAB 1: FAKTORIAL, PERMUTASI & KOMBINASI (18 SOAL) ---
+        { id: "b1_01", topic: 1, diff: "Mudah", formula: "n! = n × (n-1) × ... × 1", q: "Nilai dari 5! adalah ...", opts: ["60", "100", "120", "240", "720"], ans: 2, exp: "5! = 5 × 4 × 3 × 2 × 1 = 120." },
+        { id: "b1_02", topic: 1, diff: "Mudah", formula: "n! / k!", q: "Hasil dari 7! / 5! adalah ...", opts: ["35", "42", "56", "210", "48"], ans: 1, exp: "7! / 5! = (7 × 6 × 5!) / 5! = 7 × 6 = 42." },
+        { id: "b1_03", topic: 1, diff: "Mudah", formula: "Aturan Perkalian: n₁ × n₂", q: "Rina memiliki 4 baju atasan dan 3 rok. Banyak pasangan baju dan rok berbeda yang dapat dipakai Rina adalah ...", opts: ["7 pasang", "10 pasang", "12 pasang", "16 pasang", "14 pasang"], ans: 2, exp: "Berdasarkan aturan pengisian tempat: 4 × 3 = 12 pasang." },
+        { id: "b1_04", topic: 1, diff: "Mudah", formula: "P(n, n) = n!", q: "Banyak cara menyusun 4 buku pelajaran berbeda secara berjajar di atas rak adalah ...", opts: ["12 cara", "16 cara", "24 cara", "32 cara", "36 cara"], ans: 2, exp: "Menyusun 4 objek berbeda dalam 4 tempat = 4! = 4 × 3 × 2 × 1 = 24 cara." },
+        { id: "b1_05", topic: 1, diff: "Mudah", formula: "0! = 1 dan 3! = 6", q: "Nilai dari 0! + 3! + 4! adalah ...", opts: ["30", "31", "25", "24", "32"], ans: 1, exp: "0! = 1, 3! = 6, dan 4! = 24. Jadi 1 + 6 + 24 = 31." },
+        { id: "b1_06", topic: 1, diff: "Mudah", formula: "C(n, 1) = n", q: "Dari 9 siswa pengurus kelas akan dipilih 1 orang sebagai ketua. Banyak cara pemilihannya adalah ...", opts: ["1 cara", "8 cara", "9 cara", "72 cara", "10 cara"], ans: 2, exp: "C(9, 1) = 9! / (1! × 8!) = 9 cara." },
+
+        { id: "b1_07", topic: 1, diff: "Sedang", formula: "P(n, r) = n! / (n - r)!", q: "Dari 6 calon pengurus OSIS akan dipilih seorang ketua, sekretaris, dan bendahara. Banyak susunan yang mungkin adalah ...", opts: ["20 susunan", "60 susunan", "120 susunan", "216 susunan", "180 susunan"], ans: 2, exp: "Urutan jabatan diperhatikan: P(6, 3) = 6! / 3! = 6 × 5 × 4 = 120 susunan." },
+        { id: "b1_08", topic: 1, diff: "Sedang", formula: "C(n, r) = n! / [r!(n - r)!]", q: "Dalam sebuah rapat terdapat 7 orang yang saling berjabat tangan satu sama lain. Banyak jabat tangan yang terjadi adalah ...", opts: ["14 kali", "21 kali", "42 kali", "49 kali", "28 kali"], ans: 1, exp: "Jabat tangan tidak memperhatikan urutan: C(7, 2) = (7 × 6) / 2 = 21 kali." },
+        { id: "b1_09", topic: 1, diff: "Sedang", formula: "C(n, r) = n! / [r!(n - r)!]", q: "Sebuah tim debat terdiri dari 3 siswa akan dipilih dari 7 siswa terbaik. Banyak cara membentuk tim tersebut adalah ...", opts: ["21 cara", "35 cara", "42 cara", "210 cara", "30 cara"], ans: 1, exp: "C(7, 3) = (7 × 6 × 5) / (3 × 2 × 1) = 35 cara." },
+        { id: "b1_10", topic: 1, diff: "Sedang", formula: "Aturan Pengisian Tempat", q: "Dari angka 1, 2, 3, 4, 5 akan disusun bilangan ratusan dengan angka-angka berbeda. Banyak bilangan yang terbentuk adalah ...", opts: ["60 bilangan", "80 bilangan", "100 bilangan", "125 bilangan", "40 bilangan"], ans: 0, exp: "Tersedia 5 angka untuk 3 posisi (ratusan, puluhan, satuan) tanpa pengulangan: 5 × 4 × 3 = 60 bilangan." },
+        { id: "b1_11", topic: 1, diff: "Sedang", formula: "Permutasi Unsur Sama", q: "Banyak susunan kata berbeda yang dapat dibentuk dari huruf-huruf pada kata 'KATAK' adalah ...", opts: ["20 susunan", "30 susunan", "60 susunan", "120 susunan", "40 susunan"], ans: 1, exp: "Total 5 huruf dengan K=2 dan A=2: 5! / (2! × 2!) = 120 / 4 = 30 susunan." },
+        { id: "b1_12", topic: 1, diff: "Sedang", formula: "Permutasi Siklis: (n - 1)!", q: "Lima orang sahabat duduk mengelilingi meja bundar. Banyak posisi duduk melingkar yang berbeda adalah ...", opts: ["24 posisi", "60 posisi", "120 posisi", "720 posisi", "20 posisi"], ans: 0, exp: "Permutasi siklis: (5 - 1)! = 4! = 24 posisi." },
+
+        { id: "b1_13", topic: 1, diff: "Sulit", formula: "C(n₁, r₁) × C(n₂, r₂)", q: "Dari 5 siswa putra dan 4 siswa putri akan dipilih tim berisi 3 putra dan 2 putri. Banyak cara pemilihannya adalah ...", opts: ["16 cara", "30 cara", "60 cara", "120 cara", "40 cara"], ans: 2, exp: "C(5, 3) × C(4, 2) = 10 × 6 = 60 cara." },
+        { id: "b1_14", topic: 1, diff: "Sulit", formula: "Pengisian Tempat Bersyarat", q: "Banyak bilangan genap terdiri dari 3 angka berbeda yang disusun dari angka 1, 2, 3, 4, 5 adalah ...", opts: ["12 bilangan", "24 bilangan", "36 bilangan", "48 bilangan", "18 bilangan"], ans: 1, exp: "Satuan harus genap (2 atau 4 = 2 pilihan). Sisa 4 angka untuk ratusan dan 3 untuk puluhan: 4 × 3 × 2 = 24 bilangan." },
+        { id: "b1_15", topic: 1, diff: "Sulit", formula: "Permutasi Berkelompok", q: "4 siswa laki-laki dan 3 siswa perempuan duduk berjajar. Jika siswa perempuan harus selalu duduk berdampingan, banyak susunannya adalah ...", opts: ["144 susunan", "576 susunan", "720 susunan", "5040 susunan", "360 susunan"], ans: 2, exp: "Kelompok perempuan dihitung 1 kesatuan: (4 + 1)! × 3! = 5! × 3! = 120 × 6 = 720 susunan." },
+        { id: "b1_16", topic: 1, diff: "Sulit", formula: "Persamaan Faktorial", q: "Jika (n + 1)! / (n - 1)! = 30, maka nilai n yang memenuhi adalah ...", opts: ["4", "5", "6", "7", "3"], ans: 1, exp: "(n + 1) × n = 30 → 6 × 5 = 30, sehingga n = 5." },
+        { id: "b1_17", topic: 1, diff: "Sulit", formula: "C(n, 2) - n", q: "Banyak diagonal pada sebuah bangun segi delapan beraturan adalah ...", opts: ["16 diagonal", "20 diagonal", "28 diagonal", "56 diagonal", "24 diagonal"], ans: 1, exp: "C(8, 2) - 8 = 28 - 8 = 20 diagonal." },
+        { id: "b1_18", topic: 1, diff: "Sulit", formula: "Aturan Pengisian Tempat > 400", q: "Dari angka 2, 3, 4, 5, 6 akan disusun bilangan ratusan berbeda yang nilainya lebih dari 400. Banyak bilangan tersebut adalah ...", opts: ["24 bilangan", "36 bilangan", "48 bilangan", "60 bilangan", "30 bilangan"], ans: 1, exp: "Ratusan bisa diisi 4, 5, atau 6 (3 pilihan). Puluhan sisa 4 pilihan, satuan sisa 3 pilihan: 3 × 4 × 3 = 36 bilangan." },
+
+        // --- BAB 2: DASAR-DASAR PELUANG (18 SOAL) ---
+        { id: "b2_01", topic: 2, diff: "Mudah", formula: "n(S) = 2ⁿ", q: "Banyak anggota ruang sampel n(S) pada pelemparan 3 keping uang logam sekaligus adalah ...", opts: ["4", "6", "8", "12", "16"], ans: 2, exp: "Setiap koin punya 2 sisi, maka n(S) = 2³ = 8." },
+        { id: "b2_02", topic: 2, diff: "Mudah", formula: "P(A) = n(A) / n(S)", q: "Sebuah dadu bersisi enam dilempar sekali. Peluang muncul mata dadu bilangan prima adalah ...", opts: ["1/6", "1/3", "1/2", "2/3", "5/6"], ans: 2, exp: "Mata dadu prima = {2, 3, 5} ada 3 titik sampel. P(A) = 3/6 = 1/2." },
+        { id: "b2_03", topic: 2, diff: "Mudah", formula: "P(A) = n(A) / n(S)", q: "Dalam kantong terdapat 5 bola merah, 3 bola kuning, dan 2 bola hijau. Diambil 1 bola secara acak, peluang terambil bola kuning adalah ...", opts: ["1/5", "3/10", "1/2", "3/7", "1/4"], ans: 1, exp: "Total bola = 10, bola kuning = 3. P(Kuning) = 3/10." },
+        { id: "b2_04", topic: 2, diff: "Mudah", formula: "P(A') = 1 - P(A)", q: "Peluang turun hujan hari ini adalah 0,35. Peluang TIDAK turun hujan hari ini adalah ...", opts: ["0,35", "0,55", "0,65", "0,75", "0,60"], ans: 2, exp: "P(Tidak Hujan) = 1 - 0,35 = 0,65." },
+        { id: "b2_05", topic: 2, diff: "Mudah", formula: "Fh(A) = P(A) × n", q: "Sebuah dadu dilempar sebanyak 60 kali. Frekuensi harapan muncul mata dadu angka 4 adalah ...", opts: ["6 kali", "10 kali", "12 kali", "30 kali", "15 kali"], ans: 1, exp: "P(mata 4) = 1/6. Fh = (1/6) × 60 = 10 kali." },
+        { id: "b2_06", topic: 2, diff: "Mudah", formula: "n(S) = 6²", q: "Banyak titik sampel dalam ruang sampel pelemparan dua buah dadu sekaligus adalah ...", opts: ["12", "18", "24", "36", "30"], ans: 3, exp: "n(S) = 6 × 6 = 36 titik sampel." },
+
+        { id: "b2_07", topic: 2, diff: "Sedang", formula: "P(A) = n(A) / 36", q: "Dua buah dadu dilempar bersamaan sekali. Peluang muncul kedua mata dadu berjumlah 7 adalah ...", opts: ["1/12", "1/9", "1/6", "5/36", "1/18"], ans: 2, exp: "Pasangan berjumlah 7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) ada 6. P = 6/36 = 1/6." },
+        { id: "b2_08", topic: 2, diff: "Sedang", formula: "P(A) = n(A) / 8", q: "Tiga keping uang logam dilempar bersama-sama. Peluang muncul tepat 2 sisi Gambar adalah ...", opts: ["1/8", "1/4", "3/8", "1/2", "1/4"], ans: 2, exp: "n(S) = 8. Titik sampel 2 Gambar: {GGA, GAG, AGG} ada 3. P = 3/8." },
+        { id: "b2_09", topic: 2, diff: "Sedang", formula: "Fh(A) = P(A) × n", q: "Dua uang logam dilempar bersama sebanyak 120 kali. Frekuensi harapan muncul keduanya sisi Angka adalah ...", opts: ["20 kali", "30 kali", "40 kali", "60 kali", "15 kali"], ans: 1, exp: "P(AA) = 1/4. Fh = (1/4) × 120 = 30 kali." },
+        { id: "b2_10", topic: 2, diff: "Sedang", formula: "P(A) = n(A) / 52", q: "Dari seperangkat kartu bridge (52 kartu) diambil 1 kartu secara acak. Peluang terambil kartu King berwarna merah adalah ...", opts: ["1/52", "1/26", "1/13", "2/13", "1/13"], ans: 1, exp: "King merah ada 2 (King Hati dan King Wajik). P = 2/52 = 1/26." },
+        { id: "b2_11", topic: 2, diff: "Sedang", formula: "P(A) = n(A) / 36", q: "Dua dadu dilempar bersamaan sekali. Peluang muncul kedua mata dadu kembar (sama) adalah ...", opts: ["1/12", "1/6", "1/4", "1/3", "1/3"], ans: 1, exp: "Mata dadu kembar: (1,1),(2,2),(3,3),(4,4),(5,5),(6,6) ada 6. P = 6/36 = 1/6." },
+        { id: "b2_12", topic: 2, diff: "Sedang", formula: "Fh = [1 - P(A)] × n", q: "Peluang seorang pemanah mengenai sasaran adalah 0,8. Jika ia memanah 50 kali, frekuensi harapan panahnya meleset adalah ...", opts: ["10 kali", "20 kali", "30 kali", "40 kali", "15 kali"], ans: 0, exp: "P(meleset) = 1 - 0,8 = 0,2. Fh = 0,2 × 50 = 10 kali." },
+
+        { id: "b2_13", topic: 2, diff: "Sulit", formula: "C(6, 2) / C(10, 2)", q: "Dalam kotak terdapat 6 bola merah dan 4 bola putih. Diambil 2 bola sekaligus secara acak, peluang terambil keduanya merah adalah ...", opts: ["1/3", "2/5", "3/10", "1/2", "2/3"], ans: 0, exp: "n(S) = C(10, 2) = 45. n(2 merah) = C(6, 2) = 15. P = 15/45 = 1/3." },
+        { id: "b2_14", topic: 2, diff: "Sulit", formula: "[C(5,1) × C(3,1)] / C(8,2)", q: "Dari 5 kelereng biru dan 3 kelereng hijau diambil 2 kelereng sekaligus. Peluang terambil 1 biru dan 1 hijau adalah ...", opts: ["15/56", "8/28", "15/28", "5/14", "13/28"], ans: 2, exp: "n(S) = C(8, 2) = 28. n(A) = 5 × 3 = 15. P = 15/28." },
+        { id: "b2_15", topic: 2, diff: "Sulit", formula: "Fh pada 2 Dadu", q: "Dua dadu dilempar bersama sebanyak 180 kali. Frekuensi harapan muncul mata dadu berjumlah lebih dari 9 adalah ...", opts: ["20 kali", "25 kali", "30 kali", "36 kali", "40 kali"], ans: 2, exp: "Jumlah > 9 (10,11,12): (4,6),(5,5),(6,4),(5,6),(6,5),(6,6) ada 6. P = 6/36 = 1/6. Fh = (1/6) × 180 = 30 kali." },
+        { id: "b2_16", topic: 2, diff: "Sulit", formula: "C(7, 3) / C(10, 3)", q: "Dari 7 pria dan 3 wanita dipilih 3 orang secara acak untuk menjadi panitia. Peluang terpilih ketiganya pria adalah ...", opts: ["7/24", "7/40", "1/3", "21/40", "7/20"], ans: 0, exp: "n(S) = C(10, 3) = 120. n(3 pria) = C(7, 3) = 35. P = 35/120 = 7/24." },
+        { id: "b2_17", topic: 2, diff: "Sulit", formula: "1 - C(4,2)/C(10,2)", q: "Dalam kotak ada 4 lampu rusak dan 6 lampu baik. Diambil 2 lampu sekaligus. Peluang terambil paling sedikit 1 lampu baik adalah ...", opts: ["2/15", "8/15", "13/15", "14/15", "4/5"], ans: 2, exp: "P(keduanya rusak) = C(4,2)/C(10,2) = 6/45 = 2/15. P(min 1 baik) = 1 - 2/15 = 13/15." },
+        { id: "b2_18", topic: 2, diff: "Sulit", formula: "P(A) = n(A) / 36", q: "Dua dadu dilempar bersamaan. Peluang muncul hasil kali kedua mata dadu sama dengan 12 adalah ...", opts: ["1/12", "1/9", "1/6", "5/36", "1/6"], ans: 1, exp: "Hasil kali 12: {(2,6), (3,4), (4,3), (6,2)} ada 4 titik sampel. P = 4/36 = 1/9." },
+
+        // --- BAB 3: PELUANG KEJADIAN MAJEMUK (18 SOAL) ---
+        { id: "b3_01", topic: 3, diff: "Mudah", formula: "Saling Lepas: P(A) + P(B)", q: "Sebuah dadu dilempar sekali. Peluang muncul mata dadu angka 2 ATAU angka 5 adalah ...", opts: ["1/36", "1/6", "1/3", "1/2", "1/2"], ans: 2, exp: "Kejadian saling lepas: P(2 atau 5) = 1/6 + 1/6 = 2/6 = 1/3." },
+        { id: "b3_02", topic: 3, diff: "Mudah", formula: "Saling Bebas: P(A) × P(B)", q: "Sebuah koin dan sebuah dadu dilempar bersamaan. Peluang muncul sisi Angka pada koin DAN mata dadu 4 adalah ...", opts: ["1/12", "1/8", "1/6", "2/3", "1/3"], ans: 0, exp: "Kejadian saling bebas: P(Angka) × P(4) = (1/2) × (1/6) = 1/12." },
+        { id: "b3_03", topic: 3, diff: "Mudah", formula: "Saling Lepas: P(A) + P(B)", q: "Dalam kotak ada 4 bola merah, 3 bola biru, dan 3 bola kuning. Peluang terambil 1 bola merah ATAU biru adalah ...", opts: ["3/10", "2/5", "7/10", "12/100", "1/2"], ans: 2, exp: "P(Merah atau Biru) = 4/10 + 3/10 = 7/10." },
+        { id: "b3_04", topic: 3, diff: "Mudah", formula: "Saling Bebas: P(A) × P(B)", q: "Peluang Budi lulus ujian adalah 0,8 dan peluang Citra lulus ujian adalah 0,7. Peluang keduanya lulus ujian adalah ...", opts: ["0,15", "0,56", "0,75", "1,50", "0,49"], ans: 1, exp: "Kejadian saling bebas: 0,8 × 0,7 = 0,56." },
+        { id: "b3_05", topic: 3, diff: "Mudah", formula: "Saling Lepas: P(A) + P(B)", q: "Dari 52 kartu bridge diambil 1 kartu. Peluang terambil kartu Queen ATAU kartu King adalah ...", opts: ["1/13", "2/13", "4/13", "1/26", "3/13"], ans: 1, exp: "Queen ada 4, King ada 4. P = 4/52 + 4/52 = 8/52 = 2/13." },
+        { id: "b3_06", topic: 3, diff: "Mudah", formula: "Saling Bebas: (1/2) × (1/2)", q: "Dua koin dilempar terpisah. Peluang koin pertama muncul Angka dan koin kedua muncul Gambar adalah ...", opts: ["1/4", "1/2", "3/4", "1", "1/8"], ans: 0, exp: "P(A) × P(G) = (1/2) × (1/2) = 1/4." },
+
+        { id: "b3_07", topic: 3, diff: "Sedang", formula: "Tidak Saling Lepas: P(A)+P(B)-P(A∩B)", q: "Sebuah dadu dilempar sekali. Peluang muncul mata dadu bilangan genap ATAU bilangan prima adalah ...", opts: ["1/2", "2/3", "5/6", "1", "3/4"], ans: 2, exp: "Genap={2,4,6}, Prima={2,3,5}, Irisan={2}. P = 3/6 + 3/6 - 1/6 = 5/6." },
+        { id: "b3_08", topic: 3, diff: "Sedang", formula: "Tidak Saling Lepas: P(A)+P(B)-P(A∩B)", q: "Dari 52 kartu bridge diambil 1 kartu secara acak. Peluang terambil kartu Sekop ATAU kartu As adalah ...", opts: ["4/13", "17/52", "1/4", "5/13", "3/13"], ans: 0, exp: "Sekop=13/52, As=4/52, As Sekop=1/52. P = (13 + 4 - 1)/52 = 16/52 = 4/13." },
+        { id: "b3_09", topic: 3, diff: "Sedang", formula: "Saling Bebas: P(A) × P(B)", q: "Kotak A berisi 3 bola merah dan 2 putih. Kotak B berisi 2 bola merah dan 4 putih. Dari tiap kotak diambil 1 bola. Peluang keduanya merah adalah ...", opts: ["1/5", "1/3", "2/5", "6/11", "1/6"], ans: 0, exp: "P(Merah A) = 3/5, P(Merah B) = 2/6 = 1/3. P = (3/5) × (1/3) = 1/5." },
+        { id: "b3_10", topic: 3, diff: "Sedang", formula: "Tanpa Pengembalian", q: "Dalam kotak ada 5 bola merah dan 3 bola biru. Diambil 2 bola satu per satu TANPA pengembalian. Peluang terambil pertama merah dan kedua biru adalah ...", opts: ["15/64", "15/56", "8/56", "3/8", "5/56"], ans: 1, exp: "Pertama merah = 5/8, sisa 7 bola kedua biru = 3/7. P = (5/8) × (3/7) = 15/56." },
+        { id: "b3_11", topic: 3, diff: "Sedang", formula: "P(A ∪ B) = P(A) + P(B) - P(A ∩ B)", q: "Diketahui P(A) = 0,4, P(B) = 0,5, dan P(A ∩ B) = 0,15. Nilai dari P(A ∪ B) adalah ...", opts: ["0,65", "0,75", "0,85", "0,90", "0,70"], ans: 1, exp: "P(A ∪ B) = 0,4 + 0,5 - 0,15 = 0,75." },
+        { id: "b3_12", topic: 3, diff: "Sedang", formula: "Saling Bebas & Komplemen", q: "Peluang Andi menembak tepat sasaran adalah 0,7 dan Dodi tepat sasaran 0,6. Peluang Andi tepat sasaran DAN Dodi meleset adalah ...", opts: ["0,18", "0,28", "0,42", "0,70", "0,30"], ans: 1, exp: "P(Andi tepat) × P(Dodi meleset) = 0,7 × (1 - 0,6) = 0,7 × 0,4 = 0,28." },
+
+        { id: "b3_13", topic: 3, diff: "Sulit", formula: "Bersyarat: P(A | B) = P(A ∩ B) / P(B)", q: "Dua dadu dilempar bersamaan. Peluang muncul mata dadu pertama angka 3 dengan syarat jumlah kedua mata dadu adalah 8 yaitu ...", opts: ["1/36", "1/6", "1/5", "5/36", "1/4"], ans: 2, exp: "Jumlah 8: {(2,6),(3,5),(4,4),(5,3),(6,2)} ada 5. Dadu pertama 3 hanya {(3,5)} ada 1. P(A|B) = 1/5." },
+        { id: "b3_14", topic: 3, diff: "Sulit", formula: "Bersyarat: P(A | B) = P(A ∩ B) / P(B)", q: "Di suatu kelas, 60% siswa suka Matematika, 40% suka Fisika, dan 24% suka keduanya. Jika dipilih siswa yang suka Fisika, peluang ia juga suka Matematika adalah ...", opts: ["0,40", "0,50", "0,60", "0,84", "0,48"], ans: 2, exp: "P(Mat | Fis) = P(Mat ∩ Fis) / P(Fis) = 0,24 / 0,40 = 0,60." },
+        { id: "b3_15", topic: 3, diff: "Sulit", formula: "Tanpa Pengembalian", q: "Dalam kantong ada 4 kelereng hijau dan 6 kelereng kuning. Diambil 2 kelereng satu per satu tanpa pengembalian. Peluang keduanya kuning adalah ...", opts: ["1/3", "9/25", "2/15", "3/5", "2/5"], ans: 0, exp: "P(K1) = 6/10, P(K2|K1) = 5/9. P = (6/10) × (5/9) = 30/90 = 1/3." },
+        { id: "b3_16", topic: 3, diff: "Sulit", formula: "1 - P(Semua Gagal)", q: "Peluang Tim A menang adalah 1/3 dan peluang Tim B menang adalah 1/4 pada pertandingan terpisah. Peluang minimal salah satu tim menang adalah ...", opts: ["1/12", "5/12", "1/2", "7/12", "2/3"], ans: 2, exp: "P(keduanya kalah) = (2/3) × (3/4) = 1/2. P(minimal 1 menang) = 1 - 1/2 = 1/2." },
+        { id: "b3_17", topic: 3, diff: "Sulit", formula: "Bersyarat: P(A | B) = P(A ∩ B) / P(B)", q: "Diketahui P(A ∩ B) = 1/6 dan P(B) = 2/3. Nilai dari peluang bersyarat P(A | B) adalah ...", opts: ["1/9", "1/4", "1/2", "4/9", "1/3"], ans: 1, exp: "P(A | B) = (1/6) / (2/3) = (1/6) × (3/2) = 3/12 = 1/4." },
+        { id: "b3_18", topic: 3, diff: "Sulit", formula: "Tidak Saling Lepas", q: "Dari angka 1 sampai 20 diambil 1 bilangan secara acak. Peluang terambil bilangan kelipatan 3 ATAU kelipatan 5 adalah ...", opts: ["9/20", "1/2", "11/20", "3/5", "2/5"], ans: 0, exp: "Kelipatan 3 ada 6 ({3,6,9,12,15,18}), kelipatan 5 ada 4 ({5,10,15,20}), irisan {15} ada 1. P = (6 + 4 - 1)/20 = 9/20." }
+      ];
+
+      /* ======================================================================
+         E. APPLICATION STATE
+         ====================================================================== */
+      const State = {
+        storyCompletedLevels: [], // e.g., [1, 2, 3]
+        storyLevelScores: { 1: 0, 2: 0, 3: 0 },
+        storyQuestionsTotal: 0,
+        storyQuestionsCorrect: 0,
+        modesUnlocked: false,
+
+        currentLessonLevel: 1,
+        currentDialogueStep: 0,
+
+        setupMode: "single", // "single" | "multi"
+
+        match: {
+          active: false,
+          mode: "story", // "story" | "single" | "multi"
+          levelId: 1,
+          topicFilter: "all",
+          boardTitle: "",
+          ladders: {},
+          snakes: {},
+          players: [], // { id, name, pos, score, isCPU, isSnakuran, color, badgeChar }
+          turnIndex: 0,
+          isAnimating: false,
+          pendingRoll: 1,
+          currentQuestion: null,
+          usedQuestionIds: new Set(),
+          turnCount: 0
+        },
+
+        practice: {
+          score: 0,
+          correct: 0,
+          total: 0,
+          currentQ: null,
+          answered: false
+        },
+
+        confirmCallback: null
+      };
+
+      const TOKEN_PALETTE = [
+        { color: "#dc2626", char: "D" },
+        { color: "#2563eb", char: "2" },
+        { color: "#059669", char: "3" },
+        { color: "#d97706", char: "4" },
+        { color: "#7c3aed", char: "5" }
+      ];
+
+      /* ======================================================================
+         F. VIEW NAVIGATION & UI SYNC
+         ====================================================================== */
+      function showView(viewId) {
+        const allViews = [
+          "view-home",
+          "view-story-select",
+          "view-lesson-dialogue",
+          "view-setup",
+          "view-gameplay",
+          "view-tujuan",
+          "view-materi",
+          "view-latihan",
+          "view-refleksi"
+        ];
+        allViews.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
+
+        const target = document.getElementById(viewId);
+        if (target) target.classList.remove("hidden");
+
+        // Update nav tab highlights
+        document.querySelectorAll("#main-nav .nav-tab").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.view === viewId);
+        });
+
+        if (viewId === "view-home") syncHomeProgressionUI();
+        if (viewId === "view-story-select") renderStoryLevelsGrid();
+        if (viewId === "view-refleksi") renderEvaluationDashboard();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function syncHomeProgressionUI() {
+        const doneCount = State.storyCompletedLevels.length;
+        document.getElementById("home-story-progress").textContent = `Progres: ${doneCount}/3 Level`;
+
+        const storyFinishedAll = State.storyCompletedLevels.includes(1) &&
+                                 State.storyCompletedLevels.includes(2) &&
+                                 State.storyCompletedLevels.includes(3);
+
+        // Reflection tab is strictly hidden until Story Mode (all 3 levels) is completed
+        const navRef = document.getElementById("nav-tab-refleksi");
+        if (storyFinishedAll) {
+          navRef.classList.remove("hidden");
+          navRef.classList.add("reflection-unlocked");
+        } else {
+          navRef.classList.add("hidden");
+        }
+
+        const extraModesOpen = storyFinishedAll || State.modesUnlocked;
+        const cardSingle = document.getElementById("card-mode-single");
+        const badgeSingle = document.getElementById("badge-single-status");
+        const btnSingle = document.getElementById("btn-open-single-setup");
+
+        const cardMulti = document.getElementById("card-mode-multi");
+        const badgeMulti = document.getElementById("badge-multi-status");
+        const btnMulti = document.getElementById("btn-open-multi-setup");
+
+        if (extraModesOpen) {
+          cardSingle.classList.remove("locked");
+          badgeSingle.className = "badge badge-green";
+          badgeSingle.textContent = "Terbuka";
+          btnSingle.disabled = false;
+          btnSingle.textContent = "🤖 Mainkan Pemain Tunggal";
+
+          cardMulti.classList.remove("locked");
+          badgeMulti.className = "badge badge-purple";
+          badgeMulti.textContent = "Terbuka";
+          btnMulti.disabled = false;
+          btnMulti.textContent = "👥 Mainkan Multipemain Lokal";
+        }
+      }
+
+      /* ======================================================================
+         G. STORY MODE: LEVEL SELECTION & PRE-LEVEL LESSON DIALOGUE
+         ====================================================================== */
+      function renderStoryLevelsGrid() {
+        const container = document.getElementById("story-levels-container");
+        container.innerHTML = "";
+
+        STORY_LEVELS.forEach(lvl => {
+          const isUnlocked = lvl.id === 1 || State.storyCompletedLevels.includes(lvl.id - 1) || State.modesUnlocked;
+          const isDone = State.storyCompletedLevels.includes(lvl.id);
+
+          const card = document.createElement("div");
+          card.className = `card mode-card ${isUnlocked ? "" : "locked"}`;
+          card.innerHTML = `
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span class="badge ${isDone ? "badge-green" : (isUnlocked ? "badge-amber" : "badge-gray")}">
+                  ${isDone ? "✅ Selesai" : (isUnlocked ? "Level " + lvl.id : "🔒 Terkunci")}
+                </span>
+                <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">${lvl.boardName}</span>
+              </div>
+              <h3 style="font-size:1.15rem; font-weight:900; margin-bottom:6px;">${lvl.title}</h3>
+              <p style="font-size:0.86rem; color:var(--text-muted);">${lvl.desc}</p>
+            </div>
+            <button type="button" class="btn-primary" ${isUnlocked ? "" : "disabled"} style="width:100%;">
+              ${isUnlocked ? (isDone ? "🔄 Mainkan Ulang Level " + lvl.id : "▶️ Mulai Level " + lvl.id) : "🔒 Selesaikan Level " + (lvl.id - 1)}
+            </button>
+          `;
+
+          const btn = card.querySelector("button");
+          if (isUnlocked) {
+            btn.addEventListener("click", () => {
+              SoundFX.click();
+              openLessonDialogue(lvl.id);
+            });
+          }
+          container.appendChild(card);
+        });
+      }
+
+      function openLessonDialogue(levelId) {
+        State.currentLessonLevel = levelId;
+        State.currentDialogueStep = 0;
+        renderDialogueStep();
+        showView("view-lesson-dialogue");
+      }
+
+      function renderDialogueStep() {
+        const lvl = STORY_LEVELS.find(l => l.id === State.currentLessonLevel);
+        const stepObj = lvl.dialogues[State.currentDialogueStep];
+
+        document.getElementById("lesson-level-badge").textContent = `Level ${lvl.id} • ${lvl.boardName}`;
+        document.getElementById("lesson-level-title").textContent = lvl.title;
+        document.getElementById("lesson-step-counter").textContent = `Dialog ${State.currentDialogueStep + 1} / ${lvl.dialogues.length}`;
+
+        const box = document.getElementById("dialogue-box-container");
+        const isVillain = stepObj.speaker === "Snakuran";
+        box.classList.toggle("villain-speaking", isVillain);
+
+        document.getElementById("dialogue-speaker-avatar").innerHTML = isVillain ? getSnakuranSVG() : getDyeSVG();
+        document.getElementById("dialogue-speaker-name").textContent = isVillain ? "Snakuran (Antagonis)" : "Dye (Mentor Matematika)";
+        document.getElementById("dialogue-speaker-text").textContent = stepObj.text;
+
+        const fCard = document.getElementById("dialogue-formula-card");
+        if (stepObj.formulaTitle && stepObj.formulaHTML) {
+          fCard.classList.remove("hidden");
+          fCard.innerHTML = `<h4>📐 ${stepObj.formulaTitle}</h4>${stepObj.formulaHTML}`;
+        } else {
+          fCard.classList.add("hidden");
+          fCard.innerHTML = "";
+        }
+
+        document.getElementById("btn-dialogue-prev").disabled = State.currentDialogueStep === 0;
+        const nextBtn = document.getElementById("btn-dialogue-next");
+        if (State.currentDialogueStep === lvl.dialogues.length - 1) {
+          nextBtn.textContent = "🎲 Mulai Permainan Ular Tangga!";
+          nextBtn.className = "btn-accent";
+        } else {
+          nextBtn.textContent = "Lanjut →";
+          nextBtn.className = "btn-primary";
+        }
+      }
+
+      function startStoryLevelBoard(levelId) {
+        const lvl = STORY_LEVELS.find(l => l.id === levelId);
+        startMatch({
+          mode: "story",
+          levelId: lvl.id,
+          topicFilter: lvl.id,
+          boardTitle: `Level ${lvl.id}: ${lvl.boardName}`,
+          ladders: lvl.ladders,
+          snakes: lvl.snakes,
+          players: [
+            {
+              id: "dye_player",
+              name: "Dye (Kamu)",
+              pos: 1,
+              score: 0,
+              isCPU: false,
+              isSnakuran: false,
+              color: "#dc2626",
+              badgeChar: "D"
+            },
+            {
+              id: "snakuran_enemy",
+              name: "Snakuran (Lawan)",
+              pos: 1,
+              score: 0,
+              isCPU: true,
+              isSnakuran: true,
+              color: "#6d28d9",
+              badgeChar: "S"
+            }
+          ]
+        });
+      }
+
+      /* ======================================================================
+         H. SINGLE PLAYER & MULTIPLAYER SETUP
+         ====================================================================== */
+      function openSetupScreen(mode) {
+        State.setupMode = mode;
+        const badge = document.getElementById("setup-mode-badge");
+        const title = document.getElementById("setup-mode-title");
+        const countLabel = document.getElementById("setup-count-label");
+        const countSelect = document.getElementById("setup-count-select");
+
+        countSelect.innerHTML = "";
+        if (mode === "single") {
+          badge.textContent = "Mode Pemain Tunggal";
+          title.textContent = "Tantang Lawan Komputer (CPU)";
+          countLabel.textContent = "Pilih Jumlah Lawan CPU (1–4 CPU):";
+          [1, 2, 3, 4].forEach(n => {
+            const opt = document.createElement("option");
+            opt.value = n;
+            opt.textContent = `${n} Lawan CPU (Total ${n + 1} Peserta)`;
+            countSelect.appendChild(opt);
+          });
+        } else {
+          badge.textContent = "Mode Multipemain Lokal";
+          title.textContent = "Bermain Bersama di Satu Perangkat";
+          countLabel.textContent = "Pilih Jumlah Pemain (2–5 Pemain):";
+          [2, 3, 4, 5].forEach(n => {
+            const opt = document.createElement("option");
+            opt.value = n;
+            opt.textContent = `${n} Pemain Lokal`;
+            countSelect.appendChild(opt);
+          });
+        }
+
+        renderSetupPlayerInputs();
+        showView("view-setup");
+      }
+
+      function renderSetupPlayerInputs() {
+        const container = document.getElementById("setup-players-inputs");
+        const count = parseInt(document.getElementById("setup-count-select").value, 10);
+        container.innerHTML = "";
+
+        if (State.setupMode === "single") {
+          container.innerHTML = `
+            <div class="form-group">
+              <label for="input-player-0">Nama Pemain Utama (Kamu):</label>
+              <input type="text" id="input-player-0" class="form-control" value="Dye (Kamu)" maxlength="18" />
+            </div>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+              Kamu akan bertanding melawan <strong>${count} CPU</strong> di papan Ular Tangga 1–100.
+            </p>
+          `;
+        } else {
+          for (let i = 0; i < count; i++) {
+            const div = document.createElement("div");
+            div.className = "form-group";
+            div.innerHTML = `
+              <label for="input-player-${i}">Nama Pemain ${i + 1}:</label>
+              <input type="text" id="input-player-${i}" class="form-control" value="Pemain ${i + 1}" maxlength="18" />
+            `;
+            container.appendChild(div);
+          }
+        }
+      }
+
+      function launchCustomMatch() {
+        const topicVal = document.getElementById("setup-topic-select").value;
+        const topicFilter = topicVal === "all" ? "all" : parseInt(topicVal, 10);
+        const count = parseInt(document.getElementById("setup-count-select").value, 10);
+        const players = [];
+
+        if (State.setupMode === "single") {
+          const pName = (document.getElementById("input-player-0").value || "Dye (Kamu)").trim();
+          players.push({
+            id: "human_0",
+            name: pName,
+            pos: 1,
+            score: 0,
+            isCPU: false,
+            isSnakuran: false,
+            color: TOKEN_PALETTE[0].color,
+            badgeChar: "1"
+          });
+          const cpuNames = ["CPU Snakuran", "CPU Kobra", "CPU Piton", "CPU Viper"];
+          for (let c = 0; c < count; c++) {
+            players.push({
+              id: `cpu_${c + 1}`,
+              name: cpuNames[c] || `CPU ${c + 1}`,
+              pos: 1,
+              score: 0,
+              isCPU: true,
+              isSnakuran: c === 0,
+              color: TOKEN_PALETTE[(c + 1) % TOKEN_PALETTE.length].color,
+              badgeChar: `C${c + 1}`
+            });
+          }
+        } else {
+          for (let i = 0; i < count; i++) {
+            const pName = (document.getElementById(`input-player-${i}`).value || `Pemain ${i + 1}`).trim();
+            players.push({
+              id: `local_${i}`,
+              name: pName,
+              pos: 1,
+              score: 0,
+              isCPU: false,
+              isSnakuran: false,
+              color: TOKEN_PALETTE[i % TOKEN_PALETTE.length].color,
+              badgeChar: `${i + 1}`
+            });
+          }
+        }
+
+        const baseBoard = STORY_LEVELS[0];
+        startMatch({
+          mode: State.setupMode,
+          levelId: 0,
+          topicFilter,
+          boardTitle: State.setupMode === "single" ? "Arena Pemain Tunggal (vs CPU)" : "Arena Multipemain Lokal",
+          ladders: baseBoard.ladders,
+          snakes: baseBoard.snakes,
+          players
+        });
+      }
+
+      /* ======================================================================
+         I. BOARD RENDERER (1–100 BOUSTROPHEDON GRID + SVG LADDERS & SNAKES)
+         ====================================================================== */
+      function getTileGridCoords(tileNumber) {
+        // tileNumber: 1..100
+        const clamped = Math.max(1, Math.min(100, tileNumber));
+        const zeroIdx = clamped - 1;
+        const rowFromBottom = Math.floor(zeroIdx / 10); // 0 = bottom row (1..10), 9 = top row (91..100)
+        const visualRow = 9 - rowFromBottom; // 0 = top row on screen, 9 = bottom row on screen
+        const colOffset = zeroIdx % 10;
+        const visualCol = (rowFromBottom % 2 === 0) ? colOffset : (9 - colOffset);
+        return { visualRow, visualCol };
+      }
+
+      function getTileCenterPercent(tileNumber) {
+        const { visualRow, visualCol } = getTileGridCoords(tileNumber);
+        return {
+          x: (visualCol + 0.5) * 10,
+          y: (visualRow + 0.5) * 10
+        };
+      }
+
+      function renderBoard100(ladders, snakes) {
+        const grid = document.getElementById("board-grid");
+        grid.innerHTML = "";
+
+        // Iterate visualRow 0..9 (top to bottom) and visualCol 0..9 (left to right)
+        for (let r = 0; r < 10; r++) {
+          const rowFromBottom = 9 - r;
+          for (let c = 0; c < 10; c++) {
+            const colOffset = (rowFromBottom % 2 === 0) ? c : (9 - c);
+            const tileNum = rowFromBottom * 10 + colOffset + 1;
+
+            const cell = document.createElement("div");
+            let extraClass = (r + c) % 2 === 0 ? "even-cell" : "odd-cell";
+            let badgeHTML = "";
+
+            if (tileNum === 1) {
+              extraClass = "start-cell";
+              badgeHTML = `<span class="cell-tag tag-goal">MULAI</span>`;
+            } else if (tileNum === 100) {
+              extraClass = "finish-cell";
+              badgeHTML = `<span class="cell-tag tag-goal">🏁 100</span>`;
+            } else if (ladders[tileNum]) {
+              extraClass = "ladder-base";
+              badgeHTML = `<span class="cell-tag tag-ladder">🪜→${ladders[tileNum]}</span>`;
+            } else if (snakes[tileNum]) {
+              extraClass = "snake-head";
+              badgeHTML = `<span class="cell-tag tag-snake">🐍→${snakes[tileNum]}</span>`;
+            }
+
+            cell.className = `board-cell ${extraClass}`;
+            cell.innerHTML = `<span class="cell-num">${tileNum}</span>${badgeHTML}`;
+            grid.appendChild(cell);
+          }
+        }
+
+        renderBoardSVGOverlay(ladders, snakes);
+      }
+
+      function renderBoardSVGOverlay(ladders, snakes) {
+        const svg = document.getElementById("board-overlay-svg");
+        let markup = "";
+
+        // Draw Ladders (Green & Gold Rungs)
+        Object.entries(ladders).forEach(([startStr, endNum]) => {
+          const start = getTileCenterPercent(parseInt(startStr, 10));
+          const end = getTileCenterPercent(endNum);
+          const x1 = start.x * 10, y1 = start.y * 10;
+          const x2 = end.x * 10, y2 = end.y * 10;
+
+          const dx = x2 - x1, dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = (-dy / len) * 14;
+          const ny = (dx / len) * 14;
+
+          markup += `
+            <line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="#15803d" stroke-width="6" stroke-linecap="round" opacity="0.82" />
+            <line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="#15803d" stroke-width="6" stroke-linecap="round" opacity="0.82" />
+          `;
+
+          const rungs = Math.max(4, Math.floor(len / 28));
+          for (let i = 1; i < rungs; i++) {
+            const t = i / rungs;
+            const rx = x1 + dx * t;
+            const ry = y1 + dy * t;
+            markup += `<line x1="${rx + nx}" y1="${ry + ny}" x2="${rx - nx}" y2="${ry - ny}" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" opacity="0.9" />`;
+          }
+        });
+
+        // Draw Snakes (Curved Purple/Red Serpents)
+        Object.entries(snakes).forEach(([headStr, tailNum]) => {
+          const head = getTileCenterPercent(parseInt(headStr, 10));
+          const tail = getTileCenterPercent(tailNum);
+          const x1 = head.x * 10, y1 = head.y * 10;
+          const x2 = tail.x * 10, y2 = tail.y * 10;
+
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          const dx = x2 - x1, dy = y2 - y1;
+          const ctrlX = mx - dy * 0.22;
+          const ctrlY = my + dx * 0.22;
+
+          markup += `
+            <path d="M ${x1} ${y1} Q ${ctrlX} ${ctrlY} ${x2} ${y2}" fill="none" stroke="#6d28d9" stroke-width="11" stroke-linecap="round" opacity="0.78" />
+            <path d="M ${x1} ${y1} Q ${ctrlX} ${ctrlY} ${x2} ${y2}" fill="none" stroke="#f43f5e" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round" opacity="0.85" />
+            <circle cx="${x1}" cy="${y1}" r="11" fill="#4c1d95" stroke="#ffffff" stroke-width="2.5" />
+          `;
+        });
+
+        svg.innerHTML = markup;
+      }
+
+      function renderTokens() {
+        const layer = document.getElementById("board-tokens-layer");
+        const players = State.match.players;
+
+        // Group players on same tile so tokens don't completely overlap
+        const tileGroups = {};
+        players.forEach(p => {
+          if (!tileGroups[p.pos]) tileGroups[p.pos] = [];
+          tileGroups[p.pos].push(p.id);
+        });
+
+        players.forEach(p => {
+          let el = document.getElementById(`token-${p.id}`);
+          if (!el) {
+            el = document.createElement("div");
+            el.id = `token-${p.id}`;
+            el.className = "player-token";
+            if (p.id === "dye_player") {
+              el.innerHTML = getDyeSVG();
+            } else if (p.isSnakuran) {
+              el.innerHTML = getSnakuranSVG();
+            } else {
+              el.innerHTML = getTokenSVG(p.color, p.badgeChar);
+            }
+            layer.appendChild(el);
+          }
+
+          const center = getTileCenterPercent(p.pos);
+          const group = tileGroups[p.pos];
+          const idx = group.indexOf(p.id);
+          const offsets = [
+            [0, 0],
+            [-1.8, -1.5],
+            [1.8, 1.5],
+            [-1.8, 1.5],
+            [1.8, -1.5]
+          ];
+          const [ox, oy] = group.length > 1 ? offsets[idx % offsets.length] : [0, 0];
+
+          el.style.left = `${center.x + ox}%`;
+          el.style.top = `${center.y + oy}%`;
+        });
+      }
+
+      /* ======================================================================
+         J. ACTIVE GAMEPLAY ENGINE (2-DICE STORY RACE, QUESTIONS, MOVEMENT)
+         ====================================================================== */
+      function startMatch(config) {
+        State.match = {
+          active: true,
+          mode: config.mode,
+          levelId: config.levelId,
+          topicFilter: config.topicFilter,
+          boardTitle: config.boardTitle,
+          ladders: config.ladders,
+          snakes: config.snakes,
+          players: config.players,
+          turnIndex: 0,
+          isAnimating: false,
+          pendingRoll: 1,
+          currentQuestion: null,
+          usedQuestionIds: new Set(),
+          turnCount: 0
+        };
+
+        document.getElementById("board-tokens-layer").innerHTML = "";
+        document.getElementById("game-board-title").textContent = config.boardTitle;
+
+        const modeBadge = document.getElementById("game-mode-badge");
+        const dicePanel = document.getElementById("dice-panel-container");
+        const enemyCard = document.getElementById("enemy-die-card");
+        const primaryLabel = document.getElementById("primary-die-label");
+
+        if (config.mode === "story") {
+          modeBadge.textContent = `Mode Cerita • Level ${config.levelId}`;
+          dicePanel.style.gridTemplateColumns = "1fr 1fr";
+          enemyCard.classList.remove("hidden");
+          primaryLabel.textContent = "Dadu Dye (Kamu)";
+        } else {
+          modeBadge.textContent = config.mode === "single" ? "Mode Pemain Tunggal" : "Mode Multipemain Lokal";
+          dicePanel.style.gridTemplateColumns = "1fr";
+          enemyCard.classList.add("hidden");
+          primaryLabel.textContent = "Dadu Giliran Aktif";
+        }
+
+        document.getElementById("primary-dice-visual").innerHTML = getDiceFaceSVG(5, false);
+        document.getElementById("primary-dice-value").textContent = "Siap";
+        document.getElementById("enemy-dice-visual").innerHTML = getDiceFaceSVG(1, true);
+        document.getElementById("enemy-dice-value").textContent = "Menunggu";
+
+        renderBoard100(config.ladders, config.snakes);
+        renderTokens();
+        updateGameplayHUD();
+        setNarrator("Dye", "Papan 100 petak sudah siap! Klik tombol kocok dadu untuk memulai langkah pertama!");
+        showView("view-gameplay");
+      }
+
+      function getActivePlayer() {
+        return State.match.players[State.match.turnIndex];
+      }
+
+      function getCurrentDifficulty() {
+        const p = getActivePlayer();
+        if (p.pos >= 65 || State.match.turnCount >= 18) return "Sulit";
+        if (p.pos >= 30 || State.match.turnCount >= 8) return "Sedang";
+        return "Mudah";
+      }
+
+      function updateGameplayHUD() {
+        const activeP = getActivePlayer();
+        const diff = getCurrentDifficulty();
+
+        document.getElementById("game-difficulty-badge").textContent = `Tingkat Soal: ${diff}`;
+        document.getElementById("turn-banner-title").textContent = `Giliran: ${activeP.name} (Petak ${activeP.pos})`;
+
+        const rollBtn = document.getElementById("btn-roll-dice");
+        const dyeCard = document.getElementById("dye-die-card");
+        const enemyCard = document.getElementById("enemy-die-card");
+
+        if (activeP.isCPU) {
+          rollBtn.disabled = true;
+          rollBtn.textContent = `⏳ Giliran ${activeP.name}...`;
+          document.getElementById("turn-banner-sub").textContent = `${activeP.name} sedang mengocok dadu dan menghitung soal...`;
+          if (State.match.mode === "story") {
+            dyeCard.classList.remove("active-turn");
+            enemyCard.classList.add("villain-turn");
+          }
+        } else {
+          rollBtn.disabled = State.match.isAnimating;
+          rollBtn.textContent = State.match.mode === "story"
+            ? "🎲 Kocok Dadu Dye!"
+            : `🎲 Kocok Dadu (${activeP.name})`;
+          document.getElementById("turn-banner-sub").textContent = "Kocok dadu lalu jawab soal matematika untuk melangkah maju!";
+          dyeCard.classList.add("active-turn");
+          enemyCard.classList.remove("villain-turn");
+        }
+
+        // Render Scoreboard
+        const sb = document.getElementById("scoreboard-list");
+        sb.innerHTML = State.match.players.map((p, idx) => `
+          <div class="score-row ${idx === State.match.turnIndex ? "is-turn" : ""}">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:${p.color};"></span>
+              <span>${p.name}</span>
+            </div>
+            <div>
+              <span style="font-weight:800; color:var(--primary);">Petak ${p.pos}</span>
+              <span style="margin-left:8px; color:var(--text-muted);">(${p.score} poin)</span>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function setNarrator(speaker, message) {
+        const strip = document.getElementById("narrator-box");
+        const isVillain = speaker === "Snakuran";
+        strip.classList.toggle("villain-note", isVillain);
+        document.getElementById("narrator-avatar").innerHTML = isVillain ? getSnakuranSVG() : getDyeSVG();
+        document.getElementById("narrator-name").textContent = speaker;
+        document.getElementById("narrator-text").textContent = message;
+      }
+
+      function handlePlayerRollClick() {
+        if (!State.match.active || State.match.isAnimating) return;
+        const activeP = getActivePlayer();
+        if (activeP.isCPU) return;
+
+        State.match.isAnimating = true;
+        updateGameplayHUD();
+        SoundFX.diceRoll();
+
+        const visualEl = document.getElementById("primary-dice-visual");
+        const valEl = document.getElementById("primary-dice-value");
+        visualEl.classList.add("dice-shaking");
+        valEl.textContent = "Mengocok...";
+
+        let ticks = 0;
+        const interval = setInterval(() => {
+          const temp = Math.floor(Math.random() * 6) + 1;
+          visualEl.innerHTML = getDiceFaceSVG(temp, false);
+          ticks++;
+          if (ticks >= 7) {
+            clearInterval(interval);
+            visualEl.classList.remove("dice-shaking");
+            const rolled = Math.floor(Math.random() * 6) + 1;
+            State.match.pendingRoll = rolled;
+            visualEl.innerHTML = getDiceFaceSVG(rolled, false);
+            valEl.textContent = `${rolled} Langkah`;
+            openMatchQuestionModal(rolled);
+          }
+        }, 70);
+      }
+
+      function pickQuestionForMatch() {
+        const diff = getCurrentDifficulty();
+        const topic = State.match.topicFilter;
+
+        let pool = QUESTION_BANK.filter(item => {
+          const topicMatch = topic === "all" || item.topic === topic;
+          return topicMatch && item.diff === diff && !State.match.usedQuestionIds.has(item.id);
+        });
+
+        if (pool.length === 0) {
+          pool = QUESTION_BANK.filter(item => (topic === "all" || item.topic === topic) && !State.match.usedQuestionIds.has(item.id));
+        }
+        if (pool.length === 0) {
+          State.match.usedQuestionIds.clear();
+          pool = QUESTION_BANK.filter(item => topic === "all" || item.topic === topic);
+        }
+
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        State.match.usedQuestionIds.add(chosen.id);
+        return chosen;
+      }
+
+      function openMatchQuestionModal(rolledSteps) {
+        const question = pickQuestionForMatch();
+        State.match.currentQuestion = question;
+
+        document.getElementById("mq-meta").textContent = `Bab ${question.topic} • ${question.diff}`;
+        document.getElementById("mq-dice-info").textContent = `Hasil Dadu: ${rolledSteps} Langkah`;
+        document.getElementById("mq-formula").textContent = `Rumus: ${question.formula}`;
+        document.getElementById("mq-question").textContent = question.q;
+
+        const expBox = document.getElementById("mq-explanation");
+        expBox.classList.add("hidden");
+        expBox.className = "explanation-box hidden";
+
+        const contBtn = document.getElementById("btn-mq-continue");
+        contBtn.classList.add("hidden");
+
+        const optBox = document.getElementById("mq-options");
+        optBox.innerHTML = "";
+        const letters = ["A", "B", "C", "D", "E"];
+
+        question.opts.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = `<strong>${letters[idx]}.</strong> <span>${optText}</span>`;
+          btn.addEventListener("click", () => evaluateMatchAnswer(idx));
+          optBox.appendChild(btn);
+        });
+
+        document.getElementById("modal-question").classList.remove("hidden");
+      }
+
+      function evaluateMatchAnswer(selectedIndex) {
+        const q = State.match.currentQuestion;
+        const activeP = getActivePlayer();
+        const isCorrect = selectedIndex === q.ans;
+        const buttons = document.querySelectorAll("#mq-options .option-btn");
+
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.ans) btn.classList.add("opt-correct");
+          if (idx === selectedIndex && !isCorrect) btn.classList.add("opt-wrong");
+        });
+
+        if (State.match.mode === "story") {
+          State.storyQuestionsTotal++;
+          if (isCorrect) State.storyQuestionsCorrect++;
+        }
+
+        const expBox = document.getElementById("mq-explanation");
+        expBox.classList.remove("hidden");
+
+        if (isCorrect) {
+          SoundFX.correct();
+          const pts = q.diff === "Sulit" ? 200 : (q.diff === "Sedang" ? 150 : 100);
+          activeP.score += pts;
+          expBox.innerHTML = `<strong>✅ Jawaban Benar! (+${pts} Poin)</strong><br/>${q.exp}`;
+          setNarrator("Dye", `Luar biasa, ${activeP.name}! Jawabanmu benar, ayo maju ${State.match.pendingRoll} langkah!`);
+        } else {
+          SoundFX.wrong();
+          expBox.classList.add("wrong-exp");
+          expBox.innerHTML = `<strong>❌ Kurang Tepat! Giliran Terlewat.</strong><br/>${q.exp}`;
+          setNarrator("Snakuran", `Hihihi! Hitunganmu keliru, ${activeP.name}! Giliranmu hangus kali ini!`);
+        }
+
+        updateGameplayHUD();
+
+        const contBtn = document.getElementById("btn-mq-continue");
+        contBtn.classList.remove("hidden");
+        contBtn.dataset.correct = isCorrect ? "1" : "0";
+      }
+
+      function handleContinueAfterQuestion() {
+        SoundFX.click();
+        const wasCorrect = document.getElementById("btn-mq-continue").dataset.correct === "1";
+        document.getElementById("modal-question").classList.add("hidden");
+
+        if (wasCorrect) {
+          moveActivePlayerSteps(State.match.pendingRoll);
+        } else {
+          advanceTurn();
+        }
+      }
+
+      function moveActivePlayerSteps(steps) {
+        const activeP = getActivePlayer();
+        let remaining = steps;
+        let direction = 1;
+
+        const stepInterval = setInterval(() => {
+          if (!State.match.active) {
+            clearInterval(stepInterval);
+            return;
+          }
+
+          if (activeP.pos === 100) direction = -1;
+          activeP.pos += direction;
+          remaining--;
+          SoundFX.step();
+          renderTokens();
+          updateGameplayHUD();
+
+          if (remaining <= 0) {
+            clearInterval(stepInterval);
+            setTimeout(() => checkTileSpecialsAndWin(activeP), 260);
+          }
+        }, 210);
+      }
+
+      function checkTileSpecialsAndWin(player) {
+        const { ladders, snakes } = State.match;
+
+        if (player.pos === 100) {
+          handleMatchVictory(player);
+          return;
+        }
+
+        if (ladders[player.pos]) {
+          const dest = ladders[player.pos];
+          SoundFX.ladder();
+          setNarrator("Dye", `Asyik! ${player.name} menemukan tangga di petak ${player.pos} dan naik ke petak ${dest}!`);
+          player.pos = dest;
+          player.score += 50;
+          renderTokens();
+          updateGameplayHUD();
+          setTimeout(() => {
+            if (player.pos === 100) handleMatchVictory(player);
+            else advanceTurn();
+          }, 650);
+          return;
+        }
+
+        if (snakes[player.pos]) {
+          const dest = snakes[player.pos];
+          SoundFX.snake();
+          setNarrator("Snakuran", `Ssshhh! Ular menjatuhkan ${player.name} dari petak ${player.pos} ke petak ${dest}!`);
+          player.pos = dest;
+          renderTokens();
+          updateGameplayHUD();
+          setTimeout(() => advanceTurn(), 650);
+          return;
+        }
+
+        advanceTurn();
+      }
+
+      function advanceTurn() {
+        if (!State.match.active) return;
+        State.match.turnCount++;
+        State.match.turnIndex = (State.match.turnIndex + 1) % State.match.players.length;
+        State.match.isAnimating = false;
+        updateGameplayHUD();
+
+        const nextP = getActivePlayer();
+        if (nextP.isCPU) {
+          State.match.isAnimating = true;
+          updateGameplayHUD();
+          setTimeout(() => executeCPUTurn(nextP), 750);
+        }
+      }
+
+      function executeCPUTurn(cpuPlayer) {
+        if (!State.match.active) return;
+        SoundFX.diceRoll();
+
+        const isStorySnakuran = State.match.mode === "story" && cpuPlayer.isSnakuran;
+        const visualEl = document.getElementById(isStorySnakuran ? "enemy-dice-visual" : "primary-dice-visual");
+        const valEl = document.getElementById(isStorySnakuran ? "enemy-dice-value" : "primary-dice-value");
+
+        visualEl.classList.add("dice-shaking");
+        valEl.textContent = "Mengocok...";
+
+        let ticks = 0;
+        const anim = setInterval(() => {
+          const temp = Math.floor(Math.random() * 6) + 1;
+          visualEl.innerHTML = getDiceFaceSVG(temp, isStorySnakuran);
+          ticks++;
+          if (ticks >= 6) {
+            clearInterval(anim);
+            visualEl.classList.remove("dice-shaking");
+
+            // In Story Mode ONLY: Snakuran rolls lower weighted dice (mostly 1, 2, 3, rarely 4)
+            let rolled;
+            if (isStorySnakuran) {
+              const weightedPool = [1, 1, 2, 2, 2, 3, 3, 4];
+              rolled = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+            } else {
+              rolled = Math.floor(Math.random() * 6) + 1;
+            }
+
+            visualEl.innerHTML = getDiceFaceSVG(rolled, isStorySnakuran);
+            valEl.textContent = `${rolled} Langkah`;
+
+            // Simulate CPU answering math question
+            setTimeout(() => {
+              if (!State.match.active) return;
+
+              if (isStorySnakuran) {
+                // Snakuran fails ~60% of math questions in Story Mode with villain dialogue
+                const snakuranSuccess = Math.random() < 0.40;
+                if (snakuranSuccess) {
+                  SoundFX.correct();
+                  cpuPlayer.score += 60;
+                  setNarrator("Snakuran", `Hmph! Kebetulan aku ingat rumusnya! Aku maju ${rolled} langkah!`);
+                  updateGameplayHUD();
+                  moveActivePlayerSteps(rolled);
+                } else {
+                  SoundFX.wrong();
+                  const excuses = [
+                    "Grrr! Aku lupa rumus kombinasi! Ular-ularku tidak mau bergerak!",
+                    "Ssshhh! Hitungan faktorialku meleset! Giliranku terbuang sia-sia!",
+                    "Arrgh! Soal peluang majemuk ini menyebalkan! Aku gagal melangkah!"
+                  ];
+                  setNarrator("Snakuran", excuses[Math.floor(Math.random() * excuses.length)]);
+                  setTimeout(() => advanceTurn(), 1100);
+                }
+              } else {
+                // Regular Single Player CPU (~68% accuracy)
+                const cpuSuccess = Math.random() < 0.68;
+                if (cpuSuccess) {
+                  SoundFX.correct();
+                  cpuPlayer.score += 100;
+                  setNarrator("Dye", `${cpuPlayer.name} menjawab benar (+100 poin) dan maju ${rolled} langkah!`);
+                  updateGameplayHUD();
+                  moveActivePlayerSteps(rolled);
+                } else {
+                  SoundFX.wrong();
+                  setNarrator("Dye", `${cpuPlayer.name} salah menjawab soal matematika sehingga tidak bergerak!`);
+                  setTimeout(() => advanceTurn(), 950);
+                }
+              }
+            }, 700);
+          }
+        }, 75);
+      }
+
+      function handleMatchVictory(winner) {
+        State.match.active = false;
+        State.match.isAnimating = false;
+
+        const modal = document.getElementById("modal-victory");
+        const avatar = document.getElementById("victory-avatar");
+        const badge = document.getElementById("victory-badge");
+        const title = document.getElementById("victory-title");
+        const desc = document.getElementById("victory-desc");
+        const scoreBox = document.getElementById("victory-score-box");
+        const actions = document.getElementById("victory-actions");
+        actions.innerHTML = "";
+
+        if (State.match.mode === "story") {
+          const lvlId = State.match.levelId;
+
+          if (winner.isSnakuran) {
+            SoundFX.wrong();
+            avatar.innerHTML = getSnakuranSVG();
+            badge.className = "badge badge-purple";
+            badge.textContent = "Snakuran Mencapai Petak 100!";
+            title.textContent = "Waduh! Snakuran Mendahuluimu!";
+            desc.textContent = "Jangan menyerah! Ulangi level ini dan jawab tantangan matematika lebih cepat untuk mengalahkan Snakuran.";
+            scoreBox.textContent = `Skor Dye: ${State.match.players[0].score} Poin`;
+
+            const retryBtn = document.createElement("button");
+            retryBtn.type = "button";
+            retryBtn.className = "btn-primary";
+            retryBtn.textContent = "🔄 Ulangi Level Ini";
+            retryBtn.addEventListener("click", () => {
+              modal.classList.add("hidden");
+              startStoryLevelBoard(lvlId);
+            });
+
+            const homeBtn = document.createElement("button");
+            homeBtn.type = "button";
+            homeBtn.className = "btn-secondary";
+            homeBtn.textContent = "Kembali ke Beranda";
+            homeBtn.addEventListener("click", () => {
+              modal.classList.add("hidden");
+              showView("view-home");
+            });
+
+            actions.append(retryBtn, homeBtn);
+            modal.classList.remove("hidden");
+            return;
+          }
+
+          // Dye (Player) Won the Story Level!
+          SoundFX.victory();
+          avatar.innerHTML = getDyeSVG();
+          const bonus = lvlId * 300;
+          const totalLvlScore = winner.score + bonus;
+
+          if (!State.storyCompletedLevels.includes(lvlId)) {
+            State.storyCompletedLevels.push(lvlId);
+          }
+          State.storyLevelScores[lvlId] = Math.max(State.storyLevelScores[lvlId] || 0, totalLvlScore);
+          syncHomeProgressionUI();
+
+          scoreBox.innerHTML = `Skor Permainan: ${winner.score} + Bonus Level: ${bonus} = <span style="color:var(--primary);">${totalLvlScore} Poin</span>`;
+
+          if (lvlId < 3) {
+            badge.className = "badge badge-green";
+            badge.textContent = `Level ${lvlId} Selesai!`;
+            title.textContent = `Hebat! Kamu Menaklukkan Level ${lvlId}!`;
+            desc.textContent = "Snakuran terpaksa mundur! Siap melanjutkan petualangan ke bab matematika berikutnya?";
+
+            const nextBtn = document.createElement("button");
+            nextBtn.type = "button";
+            nextBtn.className = "btn-accent";
+            nextBtn.textContent = `Lanjut ke Level ${lvlId + 1} →`;
+            nextBtn.addEventListener("click", () => {
+              modal.classList.add("hidden");
+              openLessonDialogue(lvlId + 1);
+            });
+
+            const homeBtn = document.createElement("button");
+            homeBtn.type = "button";
+            homeBtn.className = "btn-secondary";
+            homeBtn.textContent = "Ke Beranda";
+            homeBtn.addEventListener("click", () => {
+              modal.classList.add("hidden");
+              showView("view-home");
+            });
+
+            actions.append(nextBtn, homeBtn);
+          } else {
+            // Beat Final Boss Level 3!
+            badge.className = "badge badge-amber";
+            badge.textContent = "🏆 TAMAT — SNAKURAN DIKALAHKAN!";
+            title.textContent = "Kemenangan Mutlak! Snakuran Takluk!";
+            desc.textContent = "Selamat! Kamu telah menyelesaikan seluruh Mode Cerita, membuka Mode Pemain Tunggal & Multipemain Lokal, serta membuka halaman Evaluasi & Refleksi Pembelajaran!";
+
+            const evalBtn = document.createElement("button");
+            evalBtn.type = "button";
+            evalBtn.className = "btn-primary";
+            evalBtn.textContent = "🌟 Buka Evaluasi & Refleksi Pembelajaran";
+            evalBtn.addEventListener("click", () => {
+              modal.classList.add("hidden");
+              showView("view-refleksi");
+            });
+
+            const homeBtn = document.createElement("button");
+            homeBtn.type = "button";
+            homeBtn.className = "btn-secondary";
+            homeBtn.textContent = "Ke Beranda & Coba Mode Baru";
+            homeBtn.addEventListener("click", () => {
+              modal.classList.add("hidden");
+              showView("view-home");
+            });
+
+            actions.append(evalBtn, homeBtn);
+          }
+        } else {
+          // Single Player or Local Multiplayer Victory
+          SoundFX.victory();
+          avatar.innerHTML = winner.isSnakuran ? getSnakuranSVG() : getDyeSVG();
+          badge.className = "badge badge-amber";
+          badge.textContent = "🏆 Pemenang Pertandingan!";
+          title.textContent = `${winner.name} Mencapai Petak 100!`;
+          desc.textContent = `Selamat kepada ${winner.name} yang berhasil memenangkan pertandingan Ular Tangga Matematika!`;
+          scoreBox.textContent = `Skor Akhir ${winner.name}: ${winner.score} Poin`;
+
+          const homeBtn = document.createElement("button");
+          homeBtn.type = "button";
+          homeBtn.className = "btn-primary";
+          homeBtn.textContent = "🏠 Kembali ke Beranda";
+          homeBtn.addEventListener("click", () => {
+            modal.classList.add("hidden");
+            showView("view-home");
+          });
+          actions.appendChild(homeBtn);
+        }
+
+        modal.classList.remove("hidden");
+      }
+
+      /* ======================================================================
+         K. MATERI AJAR, LATIHAN SOAL & EVALUASI REFLEKSI
+         ====================================================================== */
+      function renderMateriContent(babId) {
+        document.querySelectorAll("#materi-tabs-bar .nav-tab").forEach(tab => {
+          tab.classList.toggle("active", tab.dataset.materi === String(babId));
+        });
+        document.getElementById("materi-content-box").innerHTML = MATERI_CONTENT[babId] || MATERI_CONTENT[1];
+      }
+
+      function loadPracticeQuestion() {
+        const topicVal = document.getElementById("practice-topic-filter").value;
+        const diffVal = document.getElementById("practice-diff-filter").value;
+
+        let pool = QUESTION_BANK.filter(item => {
+          const tOk = topicVal === "all" || item.topic === parseInt(topicVal, 10);
+          const dOk = diffVal === "all" || item.diff === diffVal;
+          return tOk && dOk;
+        });
+
+        if (pool.length === 0) pool = QUESTION_BANK;
+        const q = pool[Math.floor(Math.random() * pool.length)];
+        State.practice.currentQ = q;
+        State.practice.answered = false;
+
+        document.getElementById("practice-q-meta").textContent = `Bab ${q.topic} • ${q.diff}`;
+        document.getElementById("practice-q-formula").textContent = `Rumus: ${q.formula}`;
+        document.getElementById("practice-q-text").textContent = q.q;
+
+        const expBox = document.getElementById("practice-explanation-box");
+        expBox.classList.add("hidden");
+        expBox.className = "explanation-box hidden";
+
+        const optBox = document.getElementById("practice-options-box");
+        optBox.innerHTML = "";
+        const letters = ["A", "B", "C", "D", "E"];
+
+        q.opts.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = `<strong>${letters[idx]}.</strong> <span>${optText}</span>`;
+          btn.addEventListener("click", () => checkPracticeAnswer(idx));
+          optBox.appendChild(btn);
+        });
+      }
+
+      function checkPracticeAnswer(selectedIndex) {
+        if (State.practice.answered) return;
+        State.practice.answered = true;
+
+        const q = State.practice.currentQ;
+        const isCorrect = selectedIndex === q.ans;
+        State.practice.total++;
+
+        const buttons = document.querySelectorAll("#practice-options-box .option-btn");
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.ans) btn.classList.add("opt-correct");
+          if (idx === selectedIndex && !isCorrect) btn.classList.add("opt-wrong");
+        });
+
+        const expBox = document.getElementById("practice-explanation-box");
+        expBox.classList.remove("hidden");
+
+        if (isCorrect) {
+          SoundFX.correct();
+          State.practice.correct++;
+          State.practice.score += 100;
+          expBox.innerHTML = `<strong>✅ Tepat Sekali! (+100 Poin)</strong><br/>${q.exp}`;
+        } else {
+          SoundFX.wrong();
+          expBox.classList.add("wrong-exp");
+          expBox.innerHTML = `<strong>❌ Belum Tepat.</strong><br/>${q.exp}`;
+        }
+
+        document.getElementById("practice-score-val").textContent = State.practice.score;
+        document.getElementById("practice-correct-val").textContent = State.practice.correct;
+        document.getElementById("practice-total-val").textContent = State.practice.total;
+      }
+
+      function renderEvaluationDashboard() {
+        const totalScore = (State.storyLevelScores[1] || 0) +
+                           (State.storyLevelScores[2] || 0) +
+                           (State.storyLevelScores[3] || 0);
+        const accuracy = State.storyQuestionsTotal > 0
+          ? Math.round((State.storyQuestionsCorrect / State.storyQuestionsTotal) * 100)
+          : 100;
+
+        document.getElementById("eval-total-score").textContent = `${totalScore} Poin`;
+        document.getElementById("eval-accuracy").textContent = `${accuracy}%`;
+
+        let mastery = "Penjelajah Matematika";
+        if (accuracy >= 85) mastery = "Master Peluang & Kombinatorika 🏆";
+        else if (accuracy >= 65) mastery = "Ahli Strategi Dadu ⭐";
+        document.getElementById("eval-mastery-badge").textContent = mastery;
+
+        const breakdown = document.getElementById("eval-level-breakdown");
+        breakdown.innerHTML = STORY_LEVELS.map(lvl => `
+          <div class="score-row">
+            <span><strong>Level ${lvl.id}:</strong> ${lvl.title}</span>
+            <span style="font-weight:800; color:var(--primary);">${State.storyLevelScores[lvl.id] || 0} Poin</span>
+          </div>
+        `).join("");
+      }
+
+      function openConfirmDialog(title, message, onConfirm) {
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-message").textContent = message;
+        State.confirmCallback = onConfirm;
+        document.getElementById("modal-confirm").classList.remove("hidden");
+      }
+
+      /* ======================================================================
+         L. INITIALIZATION & CLEAN EVENT BINDING
+         ====================================================================== */
+      function initApp() {
+        // Inject Character SVGs
+        document.getElementById("brand-dye-logo").innerHTML = getDyeSVG();
+        document.getElementById("hero-dye-art").innerHTML = getDyeSVG();
+        document.getElementById("hero-snakuran-art").innerHTML = getSnakuranSVG();
+
+        // Unlock Web Audio on first user interaction anywhere
+        document.addEventListener("pointerdown", () => SoundFX.init(), { once: true });
+
+        // Top Audio Controls
+        const btnAudio = document.getElementById("btn-toggle-audio");
+        btnAudio.addEventListener("click", () => {
+          SoundFX.muted = !SoundFX.muted;
+          btnAudio.textContent = SoundFX.muted ? "🔇 Suara: Mati" : "🔊 Suara: Aktif";
+          btnAudio.classList.toggle("muted", SoundFX.muted);
+          if (!SoundFX.muted) {
+            SoundFX.init();
+            SoundFX.click();
+          }
+        });
+
+        document.getElementById("slider-volume").addEventListener("input", (e) => {
+          SoundFX.volume = parseInt(e.target.value, 10) / 100;
+        });
+
+        // Navigation Tabs
+        document.getElementById("btn-brand-home").addEventListener("click", () => {
+          SoundFX.click();
+          showView("view-home");
+        });
+
+        document.querySelectorAll("#main-nav .nav-tab").forEach(btn => {
+          btn.addEventListener("click", () => {
+            SoundFX.click();
+            showView(btn.dataset.view);
+          });
+        });
+
+        // Home Actions
+        document.getElementById("btn-hero-start-story").addEventListener("click", () => {
+          SoundFX.click();
+          showView("view-story-select");
+        });
+        document.getElementById("btn-hero-materi").addEventListener("click", () => {
+          SoundFX.click();
+          showView("view-materi");
+        });
+        document.getElementById("btn-open-story-select").addEventListener("click", () => {
+          SoundFX.click();
+          showView("view-story-select");
+        });
+        document.getElementById("btn-open-single-setup").addEventListener("click", () => {
+          SoundFX.click();
+          openSetupScreen("single");
+        });
+        document.getElementById("btn-open-multi-setup").addEventListener("click", () => {
+          SoundFX.click();
+          openSetupScreen("multi");
+        });
+
+        // Story Select & Dialogue Controls
+        document.getElementById("btn-back-from-story").addEventListener("click", () => {
+          SoundFX.click();
+          showView("view-home");
+        });
+        document.getElementById("btn-dialogue-prev").addEventListener("click", () => {
+          if (State.currentDialogueStep > 0) {
+            SoundFX.click();
+            State.currentDialogueStep--;
+            renderDialogueStep();
+          }
+        });
+        document.getElementById("btn-dialogue-next").addEventListener("click", () => {
+          SoundFX.click();
+          const lvl = STORY_LEVELS.find(l => l.id === State.currentLessonLevel);
+          if (State.currentDialogueStep < lvl.dialogues.length - 1) {
+            State.currentDialogueStep++;
+            renderDialogueStep();
+          } else {
+            startStoryLevelBoard(lvl.id);
+          }
+        });
+        document.getElementById("btn-dialogue-skip").addEventListener("click", () => {
+          SoundFX.click();
+          startStoryLevelBoard(State.currentLessonLevel);
+        });
+
+        // Custom Setup Controls
+        document.getElementById("btn-cancel-setup").addEventListener("click", () => {
+          SoundFX.click();
+          showView("view-home");
+        });
+        document.getElementById("setup-count-select").addEventListener("change", () => {
+          SoundFX.click();
+          renderSetupPlayerInputs();
+        });
+        document.getElementById("btn-start-custom-match").addEventListener("click", () => {
+          SoundFX.click();
+          launchCustomMatch();
+        });
+
+        // Active Gameplay Controls
+        document.getElementById("btn-roll-dice").addEventListener("click", handlePlayerRollClick);
+        document.getElementById("btn-mq-continue").addEventListener("click", handleContinueAfterQuestion);
+
+        document.getElementById("btn-quick-formula").addEventListener("click", () => {
+          SoundFX.click();
+          document.getElementById("modal-formula-sheet").classList.remove("hidden");
+        });
+        document.getElementById("btn-close-formula-sheet").addEventListener("click", () => {
+          SoundFX.click();
+          document.getElementById("modal-formula-sheet").classList.add("hidden");
+        });
+
+        document.getElementById("btn-exit-match").addEventListener("click", () => {
+          SoundFX.click();
+          openConfirmDialog(
+            "Keluar dari Permainan?",
+            "Progres langkah pada papan saat ini akan dihentikan. Kembali ke Beranda?",
+            () => {
+              State.match.active = false;
+              showView("view-home");
+            }
+          );
+        });
+
+        // Confirm Modal Controls
+        document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
+          SoundFX.click();
+          document.getElementById("modal-confirm").classList.add("hidden");
+        });
+        document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+          SoundFX.click();
+          document.getElementById("modal-confirm").classList.add("hidden");
+          if (typeof State.confirmCallback === "function") {
+            State.confirmCallback();
+          }
+        });
+
+        // Materi Ajar Tabs
+        document.querySelectorAll("#materi-tabs-bar .nav-tab").forEach(tab => {
+          tab.addEventListener("click", () => {
+            SoundFX.click();
+            renderMateriContent(parseInt(tab.dataset.materi, 10));
+          });
+        });
+
+        // Latihan Soal Controls
+        document.getElementById("practice-topic-filter").addEventListener("change", () => {
+          SoundFX.click();
+          loadPracticeQuestion();
+        });
+        document.getElementById("practice-diff-filter").addEventListener("change", () => {
+          SoundFX.click();
+          loadPracticeQuestion();
+        });
+        document.getElementById("btn-next-practice").addEventListener("click", () => {
+          SoundFX.click();
+          loadPracticeQuestion();
+        });
+
+        // Reflection Form
+        document.getElementById("reflection-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          SoundFX.victory();
+          const learned = document.getElementById("ref-learned").value.trim();
+          const easiest = document.getElementById("ref-easiest").value;
+          const hardest = document.getElementById("ref-hardest").value;
+          const helpful = document.getElementById("ref-helpful").value;
+
+          const cert = document.getElementById("reflection-certificate");
+          const summary = document.getElementById("reflection-summary-content");
+          summary.innerHTML = `
+            <p><strong>• Konsep yang dipelajari:</strong> ${learned}</p>
+            <p><strong>• Topik paling mudah:</strong> ${easiest}</p>
+            <p><strong>• Topik paling menantang:</strong> ${hardest}</p>
+            <p><strong>• Kesan pembelajaran:</strong> ${helpful}</p>
+          `;
+          cert.classList.remove("hidden");
+          cert.scrollIntoView({ behavior: "smooth" });
+        });
+
+        // Konsep Proyek Modal (Footer)
+        document.getElementById("btn-open-konsep").addEventListener("click", () => {
+          SoundFX.click();
+          document.getElementById("modal-konsep").classList.remove("hidden");
+        });
+        document.getElementById("btn-close-konsep").addEventListener("click", () => {
+          SoundFX.click();
+          document.getElementById("modal-konsep").classList.add("hidden");
+        });
+
+        // Initial Renders
+        renderMateriContent(1);
+        loadPracticeQuestion();
+        syncHomeProgressionUI();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
